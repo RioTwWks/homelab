@@ -1,0 +1,115 @@
+{{- if .Values.systemApi.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "homelab.fullname" . }}-system-api
+  labels:
+    {{- include "homelab.labels" . | nindent 4 }}
+    app.kubernetes.io/name: {{ include "homelab.fullname" . }}-system-api
+    app.kubernetes.io/component: system-api
+data:
+  {{- range $key, $value := .Values.systemApi.env }}
+  {{ $key }}: {{ $value | quote }}
+  {{- end }}
+---
+{{- if .Values.systemApi.persistence.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "homelab.fullname" . }}-system-api
+  labels:
+    {{- include "homelab.labels" . | nindent 4 }}
+    app.kubernetes.io/name: {{ include "homelab.fullname" . }}-system-api
+    app.kubernetes.io/component: system-api
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: {{ .Values.systemApi.persistence.storageClass }}
+  resources:
+    requests:
+      storage: {{ .Values.systemApi.persistence.size }}
+---
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "homelab.fullname" . }}-system-api
+  labels:
+    {{- include "homelab.labels" . | nindent 4 }}
+    app.kubernetes.io/name: {{ include "homelab.fullname" . }}-system-api
+    app.kubernetes.io/component: system-api
+spec:
+  replicas: 1
+  {{- if .Values.systemApi.persistence.enabled }}
+  strategy:
+    type: Recreate
+  {{- end }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "homelab.fullname" . }}-system-api
+  template:
+    metadata:
+      labels:
+        {{- include "homelab.labels" . | nindent 8 }}
+        app.kubernetes.io/name: {{ include "homelab.fullname" . }}-system-api
+        app.kubernetes.io/component: system-api
+    spec:
+      containers:
+        - name: system-api
+          image: "{{ .Values.systemApi.image.repository }}:{{ .Values.systemApi.image.tag }}"
+          imagePullPolicy: {{ .Values.systemApi.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "homelab.fullname" . }}-system-api
+            {{- if .Values.systemApi.existingSecret }}
+            - secretRef:
+                name: {{ .Values.systemApi.existingSecret }}
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            {{- toYaml .Values.systemApi.resources | nindent 12 }}
+          {{- if .Values.systemApi.persistence.enabled }}
+          volumeMounts:
+            - name: state
+              mountPath: /data/homelab-mode
+          {{- end }}
+      {{- if .Values.systemApi.persistence.enabled }}
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: {{ include "homelab.fullname" . }}-system-api
+      {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "homelab.fullname" . }}-system-api
+  labels:
+    {{- include "homelab.labels" . | nindent 4 }}
+    app.kubernetes.io/name: {{ include "homelab.fullname" . }}-system-api
+    app.kubernetes.io/component: system-api
+spec:
+  type: {{ .Values.systemApi.service.type }}
+  selector:
+    app.kubernetes.io/name: {{ include "homelab.fullname" . }}-system-api
+  ports:
+    - name: http
+      port: {{ .Values.systemApi.service.port }}
+      targetPort: http
+      {{- if eq .Values.systemApi.service.type "NodePort" }}
+      nodePort: {{ .Values.systemApi.service.nodePort }}
+      {{- end }}
+{{- end }}

@@ -2,8 +2,8 @@
 
 Миграция с Docker Compose на K3s + Helm по плану `docs/k8s-helm-plan.md`.
 Здесь — репозиторная часть фаз 0–1: кластерная площадка и чарт ядра
-(Redis, Qdrant, MQTT, media-api, web-ui). **homelab-api в чарт не входит**
-до acceptance Hermes (план §3.1) — он остаётся в compose на хосте.
+(Redis, Qdrant, MQTT, media-api, system-api, web-ui). Оркестратор —
+**Hermes на хосте** (:8642), в кластер не переносится (план §3.1).
 
 ## Структура
 
@@ -40,8 +40,10 @@ Compose и K3s живут параллельно: порты compose (6379, 6333
 ```bash
 # 1. Образы собираются локально и импортируются в containerd k3s
 docker build -t homelab/media-api:latest ./media_api
+docker build -t homelab/system-api:latest ./system_api
 docker build -t homelab/web-ui:latest -f web_ui/Dockerfile .
 docker save homelab/media-api:latest | sudo k3s ctr images import -
+docker save homelab/system-api:latest | sudo k3s ctr images import -
 docker save homelab/web-ui:latest | sudo k3s ctr images import -
 
 # 2. Namespace и релиз
@@ -51,22 +53,24 @@ helm install homelab k8s/charts/homelab -n homelab
 # 3. Smoke (NodePort-порты, compose не трогаем)
 kubectl -n homelab get pods
 curl -s http://localhost:30090/healthz | jq        # media-api в кластере
+curl -s http://localhost:30080/healthz | jq        # system-api в кластере
 curl -s http://localhost:30079/ | head             # web-ui в кластере
 curl -s http://localhost:30333/healthz             # qdrant в кластере
 ```
 
-Параллельный прогон голосового контура: homelab-api в compose временно
+Параллельный прогон голосового контура: Hermes на хосте временно
 направляется на кластерные Redis/Qdrant/MQTT (`REDIS_URL=redis://localhost:30379`,
-`QDRANT_URL=http://localhost:30333`, `MQTT_URL=mqtt://localhost:30183` в `.env`),
-затем smoke по README (диалог, новости, погода). После проверки — `docker compose
-stop redis qdrant mqtt media-api web-ui`, порты освобождаются.
+`QDRANT_URL=http://localhost:30333`, `MQTT_URL=mqtt://localhost:30183` в его
+конфиге), затем smoke по README (диалог, новости, погода). После проверки —
+`docker compose stop redis qdrant mqtt media-api system-api web-ui`, порты
+освобождаются.
 
 **Откат** в любой момент: `helm uninstall homelab -n homelab` + `docker compose up -d`.
 
 ## Переключение (после smoke)
 
 В `k8s/charts/homelab/values.yaml` меняем NodePort на порты compose
-(6379/6333/1883/8090; UI — 18079 через `nodePort` вне диапазона нельзя —
+(6379/6333/1883/8090/18080; UI — 18079 через `nodePort` вне диапазона нельзя —
 оставляем NodePort и пробрасываем через ingress в фазе 3) или переводим
 сервисы в `ClusterIP` + ingress (фаза 3).
 
@@ -74,7 +78,7 @@ stop redis qdrant mqtt media-api web-ui`, порты освобождаются.
 
 - Кластер → хост: `host.k3s.internal` (K3s ≥ v1.30 резолвит на хост; иначе —
   статический IP хоста). Так ходят: media-api → media executor (:8091),
-  UI → homelab-api (:18080, пока он в compose).
+  system-api → Ollama (:11434) и mode executor (:8092), UI → Hermes (:8642).
 - Хост → кластер: NodePort-порты 30xxx (Hermes, host tools, smoke).
 
 ## Фаза 2 — опциональные профили (community-чарты)
@@ -96,10 +100,10 @@ kubectl -n search get svc searxng
 curl -s "http://localhost:<nodePort>/search?q=test&format=json" | jq '.results | length'
 ```
 
-Переключение: в `.env` homelab-api `WEB_SEARCH_PROVIDER=searxng`,
-`SEARXNG_BASE_URL=http://localhost:<nodePort>` (пока homelab-api на хосте),
+Переключение: в конфиге Hermes `WEB_SEARCH_PROVIDER=searxng`,
+`SEARXNG_BASE_URL=http://localhost:<nodePort>` (Hermes на хосте),
 smoke «новости»/веб-поиск по README, затем `docker compose stop searxng`.
-Когда homelab-api переедет в кластер — `http://searxng.search.svc:8080`.
+Hermes остаётся на хосте — он ходит в кластерный SearxNG по NodePort.
 Данных, кроме кэша, нет — миграция данных не требуется.
 
 ### qBittorrent (второй)
@@ -222,7 +226,7 @@ curl -s -o /dev/null -w '%{http_code}' http://localhost:30123/  # 200
 в `hostNetwork`. В параллельной фазе он выключен (порт 8123 занят compose).
 При переключении: выставить в values `hostNetwork: true` +
 `dnsPolicy: ClusterFirstWithHostNet`, освободить порт (`docker compose stop homeassistant`),
-`helm upgrade`. homelab-api ходит в HA по `HOME_ASSISTANT_URL` — после переключения
+`helm upgrade`. Hermes ходит в HA по `HOME_ASSISTANT_URL` — после переключения
 это `http://localhost:8123` (hostNetwork) или `http://localhost:30123` до него.
 
 ### GitLab + Runner (шестой, самый тяжёлый)

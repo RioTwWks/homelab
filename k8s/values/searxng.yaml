@@ -16,7 +16,7 @@ service:
   port: 8080
 
 # Паритет с searxng/settings.yml (compose-профиль search).
-# JSON API обязателен для homelab-api (WEB_SEARCH_PROVIDER=searxng): без formats: json — 403.
+# JSON API обязателен для web_search tool Hermes (WEB_SEARCH_PROVIDER=searxng): без formats: json — 403.
 config:
   useDefaultSettings: true
   settings:

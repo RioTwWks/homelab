@@ -1,13 +1,9 @@
-# Ядро homelab: Redis, Qdrant, MQTT, media-api, web-ui.
+# Ядро homelab: Redis, Qdrant, MQTT, media-api, system-api, web-ui.
 # Секреты здесь НЕ храним — только .env / Sealed Secrets (план §4).
-
-# Оркестратор на :18080 (план §3.1): пока homelab-api на хосте (compose),
-# после acceptance Hermes переключается значением, а не редизайном чарта.
-assistant:
-  backend: homelab # homelab | hermes
+# Оркестратор — Hermes на хосте (:8642), в кластер не переносится (план §3.1).
 
 # По умолчанию все сервисы NodePort — параллельный запуск с compose (план §5, фаза 1):
-# compose-порты 6379/6333/1883/8090/18079 остаются за compose, кластер слушает 30xxx.
+# compose-порты 6379/6333/1883/8090/18080/18079 остаются за compose, кластер слушает 30xxx.
 # Кластер → хост: host.k3s.internal (требуется K3s ≥ v1.30), иначе — статический IP хоста.
 
 redis:
@@ -97,6 +93,40 @@ mediaApi:
     limits:
       memory: 256Mi
 
+systemApi:
+  enabled: true
+  # Образ собирается из system_api/ и импортируется в k3s (см. k8s/README.md).
+  image:
+    repository: homelab/system-api
+    tag: latest
+    pullPolicy: IfNotPresent
+  env:
+    TZ: Europe/Moscow
+    # Ollama и mode executor остаются на хосте — план §3.
+    OLLAMA_BASE_URL: http://host.k3s.internal:11434
+    HOMELAB_MODE_EXECUTOR_URL: http://host.k3s.internal:8092
+    # Redis и media-api — в кластере (имена сервисов чарта).
+    REDIS_URL: redis://homelab-redis:6379/0
+    MEDIA_API_BASE_URL: http://homelab-media-api:8090
+    HOMELAB_MODE_STATE_PATH: /data/homelab-mode/state.json
+  # Секреты (HOME_ASSISTANT_URL/HOME_ASSISTANT_TOKEN) — из Secret, создаваемого
+  # kubectl'ом / Sealed Secrets (фаза 3); в values не хранятся.
+  existingSecret: "" # имя Secret с HOME_ASSISTANT_* (опционально)
+  service:
+    type: NodePort
+    port: 8080
+    nodePort: 30080
+  persistence:
+    enabled: true
+    storageClass: local-path
+    size: 256Mi
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
 ui:
   enabled: true
   # Образ собирается из web_ui/ и импортируется в k3s (см. k8s/README.md).
@@ -104,9 +134,9 @@ ui:
     repository: homelab/web-ui
     tag: latest
     pullPolicy: IfNotPresent
-  # Куда nginx проксирует /api: в фазе 1 — homelab-api на хосте (compose, :18080),
-  # после фазы 1.5 — http://homelab-homelab-api:8080 или Hermes-слой (assistant.backend).
-  apiUpstream: http://host.k3s.internal:18080
+  # Чат (/api/v1/chat) → Hermes на хосте (:8642), системные /api/* → system-api в кластере.
+  hermesUpstream: http://host.k3s.internal:8642
+  systemApiUpstream: http://homelab-system-api:8080
   service:
     type: NodePort
     port: 80
