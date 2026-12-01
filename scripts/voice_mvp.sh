@@ -17,8 +17,8 @@ else
   exit 1
 fi
 
-: "${MOLTBOT_API_BASE_URL:=http://localhost:18080}"
-: "${MOLTBOT_SESSION_ID:=home}"
+: "${HOMELAB_API_BASE_URL:=http://localhost:18080}"
+: "${HOMELAB_SESSION_ID:=home}"
 : "${RECORD_SECONDS:=6}"
 : "${ALSA_DEVICE:=default}"
 : "${RECORD_UNTIL_SILENCE:=false}"
@@ -44,7 +44,7 @@ fi
 : "${NEWS_ITEM_PAUSE_SECONDS:=0.35}"
 : "${VERBOSE:=0}"
 
-TMP_DIR="${TMPDIR:-/tmp}/moltbot-voice"
+TMP_DIR="${TMPDIR:-/tmp}/homelab-voice"
 mkdir -p "${TMP_DIR}"
 
 WAV_IN="${TMP_DIR}/in.wav"
@@ -191,8 +191,8 @@ fi
 
 echo "You said: ${USER_TEXT}"
 
-JSON_PAYLOAD="$(jq -cn --arg text "${USER_TEXT}" --arg session_id "${MOLTBOT_SESSION_ID}" '{text:$text,session_id:$session_id}')"
-REPLY_JSON="$(curl -sS "${MOLTBOT_API_BASE_URL}/v1/chat" -H 'content-type: application/json' -d "${JSON_PAYLOAD}")"
+JSON_PAYLOAD="$(jq -cn --arg text "${USER_TEXT}" --arg session_id "${HOMELAB_SESSION_ID}" '{text:$text,session_id:$session_id}')"
+REPLY_JSON="$(curl -sS "${HOMELAB_API_BASE_URL}/v1/chat" -H 'content-type: application/json' -d "${JSON_PAYLOAD}")"
 REPLY_TEXT="$(jq -r '.reply_text // empty' <<<"${REPLY_JSON}")"
 REPLY_INTENT="$(jq -r '.intent // empty' <<<"${REPLY_JSON}")"
 

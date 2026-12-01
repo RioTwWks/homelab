@@ -43,7 +43,7 @@ render() {
     -e "render_template=$TMPL" \
     -e "render_group_vars=$GROUP_VARS" \
     -e "render_out=$2" \
-    -e "moltbot_install_dir=/opt/homelab" \
+    -e "homelab_install_dir=/opt/homelab" \
     -e "hermes_enable_npu_stt=$1" \
     >/dev/null
 }

@@ -1,6 +1,6 @@
 ---
 description: pytest, Flutter tests, GitHub Actions CI workflow
-globs: **/tests/**/*,.github/workflows/**,**/pytest.ini,**/requirements-dev.txt,moltbot_app/test/**/*
+globs: **/tests/**/*,.github/workflows/**,**/pytest.ini,**/requirements-dev.txt,homelab_app/test/**/*
 alwaysApply: false
 ---
 
@@ -12,26 +12,26 @@ alwaysApply: false
 
 | Job | Действие |
 |-----|----------|
-| `python-api` | matrix: moltbot_api, media_api — pytest |
+| `python-api` | matrix: system_api, media_api — pytest |
 | `flutter-app` | flutter analyze + test |
 | `docker-compose` | `docker compose config` для base + RAID overrides |
 
 ## Python
 
 ```bash
-cd moltbot_api  # или media_api
+cd system_api  # или media_api
 pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest tests/ -v
 ```
 
-- `pytest.ini`: `pythonpath = .`, asyncio auto (moltbot_api)
+- `pytest.ini`: `pythonpath = .`, asyncio auto (system_api)
 - Моки: Redis (`RedisCache`), httpx (`AsyncMock` для async)
 - Не добавлять тесты, требующие Ollama/Redis/Docker в CI
 
 ## Flutter
 
 ```bash
-cd moltbot_app && flutter pub get && flutter analyze && flutter test
+cd homelab_app && flutter pub get && flutter analyze && flutter test
 ```
 
 ## При добавлении фичи

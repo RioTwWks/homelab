@@ -11,8 +11,8 @@ grep -qE '^  qdrant:' "$ROOT/docker-compose.yml"
 echo "==> homelab_mode.sh: bash -n"
 bash -n "$ROOT/scripts/homelab_mode.sh"
 
-echo "==> moltbot_api: test_homelab_mode.py"
-API_VENV="${MOLTBOT_API_VENV:-$ROOT/moltbot_api/.venv}"
+echo "==> system_api: test_homelab_mode.py"
+API_VENV="${SYSTEM_API_VENV:-$ROOT/system_api/.venv}"
 API_PY=""
 if [[ -x "$API_VENV/bin/python" ]]; then
   API_PY="$API_VENV/bin/python"
@@ -28,9 +28,9 @@ if [[ -z "$API_PY" ]]; then
     API_PY="$(command -v python3)"
   fi
   "$API_PY" -m pip install -q -U pip
-  "$API_PY" -m pip install -q -r "$ROOT/moltbot_api/requirements.txt" -r "$ROOT/moltbot_api/requirements-dev.txt"
+  "$API_PY" -m pip install -q -r "$ROOT/system_api/requirements.txt" -r "$ROOT/system_api/requirements-dev.txt"
 fi
-"$API_PY" -m pytest "$ROOT/moltbot_api/tests/test_homelab_mode.py" -q
+"$API_PY" -m pytest "$ROOT/system_api/tests/test_homelab_mode.py" -q
 
 echo "==> RAG: ingest --dry-run"
 bash "$ROOT/scripts/rag/ingest.sh" --dry-run >/dev/null

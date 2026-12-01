@@ -1,19 +1,19 @@
-# AGENTS.md — homelab / Moltbot voice hub
+# AGENTS.md — homelab / Hermes voice hub
 
-Персональный homelab: голосовой ассистент на базе **moltbot-api** (FastAPI), **media-api**, веб/Flutter UI, Docker Compose и host-скрипты (Whisper, TTS, Ollama).
+Персональный homelab: голосовой ассистент на базе **Hermes Agent** (оркестратор) + **system-api** (FastAPI: режимы/статусы), **media-api**, веб/Flutter UI, Docker Compose и host-скрипты (Whisper, TTS, Ollama).
 
 ## Карта репозитория
 
 | Путь | Назначение |
 |------|------------|
-| `moltbot_api/` | Оркестратор: чат, intent routing, tools, Ollama, Redis |
+| `hermes/` | Hermes Agent: skills + CLI + инструменты (`homelab_tools/`), hooks, config |
+| `system_api/` | Не-чатовая часть: режимы AI/Gaming/Media, health-пробы дашборда |
 | `media_api/` | Прокси медиа-команд на host executor |
-| `moltbot_app/` | Flutter-клиент (Android/iOS/Desktop) |
-| `moltbot_ui/` | Статический веб-UI (nginx, профиль `ui`) |
+| `homelab_app/` | Flutter-клиент (Android/iOS/Desktop) |
+| `web_ui/` | Статический веб-UI (nginx, профиль `ui`) |
 | `scripts/` | Host: голос, backup, media executor, timer worker, systemd |
 | `docs/` | Операционная документация |
-| `k8s/` | K3s + Helm: чарт ядра `charts/moltbot`, values community-чартов, namespaces (миграция по `docs/k8s-helm-plan.md`) |
-| `hermes/` | Hermes Agent: skills + CLI (миграция с moltbot-api, фаза 1+) |
+| `k8s/` | K3s + Helm: чарт ядра `charts/homelab`, values community-чартов, namespaces (миграция по `docs/k8s-helm-plan.md`) |
 | `docker-compose.yml` | Основной стек |
 | `docker-compose.raid*.example.yml` | **Override**, не standalone |
 | `.agents/rules/` | AI Agents project rules (`.mdc`) |
@@ -29,9 +29,10 @@ docker compose up -d --build
 curl -s http://localhost:18080/healthz | jq
 
 # Тесты (как в CI)
-cd moltbot_api && pip install -r requirements.txt -r requirements-dev.txt && python -m pytest tests/ -v
+cd system_api && pip install -r requirements.txt -r requirements-dev.txt && python -m pytest tests/ -v
 cd media_api && pip install -r requirements.txt -r requirements-dev.txt && python -m pytest tests/ -v
-cd moltbot_app && flutter pub get && flutter analyze && flutter test
+cd homelab_app && flutter pub get && flutter analyze && flutter test
+cd hermes && pip install -r requirements.txt -r requirements-dev.txt && python -m pytest tests/ -v
 
 # Compose validate (RAID-файлы — только с базовым compose)
 docker compose -f docker-compose.yml config --quiet
@@ -41,22 +42,24 @@ docker compose -f docker-compose.yml -f docker-compose.raid.example.yml config -
 ## Архитектура (критично для агентов)
 
 ```
-Host: Ollama, Whisper, TTS, media executor (8091), timer_worker
-Docker: moltbot-api:18080, media-api:8090, redis, qdrant, mqtt + optional profiles
+Host: Ollama, Hermes (агент + OpenAI API :8642), Whisper, TTS, media executor (8091), timer_worker, homelab mode executor (8092)
+Docker: system-api:18080, media-api:8090, redis, qdrant, mqtt, web-ui:18079 + optional profiles
 ```
 
 - **Ollama на хосте**, не в Docker. Контейнер ходит на `host.docker.internal:11434`.
+- **Hermes на хосте** (`hermes gateway` + OpenAI-совместимый API-сервер `:8642`), не в Docker.
 - **Профили** (`ha`, `ui`, `storage`, `photos`, `torrents`, `gitlab`, `monitoring`, `search`) не стартуют без `--profile`.
 - **Media:** нужен `MEDIA_EXECUTOR_URL` + скрипт на хосте (`scripts/media_executor_example.py`).
-- **Таймеры:** API пишет в Redis, на хосте нужен `scripts/timer_worker.py`.
+- **Таймеры:** Hermes tool пишет в Redis, на хосте нужен `scripts/timer_worker.py`.
 - **SearXNG из контейнера:** `SEARXNG_BASE_URL=http://searxng:8080`, не `localhost`.
 
 ## Порты по умолчанию
 
 | Порт | Сервис |
 |------|--------|
-| 18080 | moltbot-api |
-| 18079 | moltbot-ui (profile `ui`) |
+| 18080 | system-api |
+| 18079 | web-ui (profile `ui`) |
+| 8642 | Hermes API-сервер (host) |
 | 8090 | media-api |
 | 8091 | media executor (host) |
 | 8092 | homelab mode executor (host) |
@@ -100,7 +103,7 @@ Docker: moltbot-api:18080, media-api:8090, redis, qdrant, mqtt + optional profil
 
 ## Подсказки для изменений
 
-1. Новый tool в moltbot-api → `moltbot_api/app/tools/`, подключить в `main.py`, добавить тест.
+1. Новый tool Hermes → `hermes/homelab_tools/`, CLI-обёртка в `hermes/tools/`, добавить тест.
 2. Новый Docker-сервис → `docker-compose.yml` + профиль + env в README/docs.
-3. Flutter UI → `moltbot_app/lib/`, обновить `moltbot_api.dart` при новых эндпоинтах.
-4. Веб-UI → `moltbot_ui/app.js` (без сборки).
+3. Flutter UI → `homelab_app/lib/`, обновить `homelab_api.dart` при новых эндпоинтах.
+4. Веб-UI → `web_ui/app.js` (без сборки).

@@ -48,7 +48,7 @@ import json
 _TZ = ZoneInfo("Europe/Moscow")
 POLL_INTERVAL = int(os.environ.get("TIMER_POLL_INTERVAL", "5"))  # seconds
 REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
-SESSION_ID = os.environ.get("MOLTBOT_SESSION_ID", "home")
+SESSION_ID = os.environ.get("HOMELAB_SESSION_ID", "home")
 
 # TTS settings (reuse from voice_mvp.env)
 TTS_ENGINE = os.environ.get("TTS_ENGINE", "silero")
@@ -65,7 +65,7 @@ PIPER_SPEAKER = os.environ.get("PIPER_SPEAKER", "0")
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(SCRIPT_DIR)
-TMP_DIR = os.environ.get("TMPDIR", "/tmp") + "/moltbot-timer"
+TMP_DIR = os.environ.get("TMPDIR", "/tmp") + "/homelab-timer"
 os.makedirs(TMP_DIR, exist_ok=True)
 WAV_OUT = os.path.join(TMP_DIR, "timer_notify.wav")
 

@@ -1,19 +1,26 @@
 # 🗺️ План переделки homelab
 
+> **Легенда статусов** (актуально на 2026-12-01):
+> - ✅ — реализовано **в коде/репозитории** (код / конфиги / Ansible / systemd / docs / CI).
+> - 🟡 — артефакты готовы в коде, но **не развёрнуто**: требуется запуск/приёмка на хосте (установка драйверов, `flm validate`, реальный бэкап, VPS/секреты).
+> - ⬜ — не реализовано.
+>
+> **Важно:** проект нигде не развёрнут. Тестовый хост был снесён с потерей данных — развёртывание идёт **с нуля**. Репозиторий — это полный «чертёж» (код всех фаз 0–9 в `main`), но ни один сервис на хосте сейчас не запущен. Фаза 10 — опциональная, не делалась. **Фаза 11 (полный отказ от moltbot) — выполнена в коде** (см. ниже).
+
 ## 🎯 Цели
 
-1. **Полный переход на Hermes Agent** как основной агент и оркестратор.
-2. **Перенос функционала `moltbot-api`** в Hermes (навыки + ToolRegistry).
-3. **Голосовой стек Hermes**: встроенные STT (faster-whisper), wake word («Привет, Хермес» / «Hey Hermes»), TTS (Silero + встроенные провайдеры).
-4. **Jev-модели (local, Jev-Style-2B-Decision-v3)** для PreToolUse и оценки качества ответов.
-5. **NPU (FastFlowLM)** для STT и фоновых задач.
-6. **OpenCode** для кодинга (рядом с homelab).
-7. **RAG на Qdrant**: код, документация, заметки.
-8. **Мониторинг Grafana + Prometheus** с отслеживанием энергопотребления NPU/iGPU.
-9. **VPN и доступ извне**: AmneziaWG, Headscale, Cloudflare Tunnel (все варианты).
-10. **Режимы AI / Gaming / Media** через веб-интерфейс.
-11. **Human-in-the-loop** для опасных операций.
-12. **Ежедневные бэкапы** в 3:00.
+1. ✅ **Полный переход на Hermes Agent** как основной агент и оркестратор. *(Фаза 11: `moltbot-api` удалён, чат/голос — в Hermes)*
+2. ✅ **Перенос функционала `moltbot-api`** в Hermes (навыки + ToolRegistry). *(вынесено в `hermes/homelab_tools/`)*
+3. ✅ **Голосовой стек Hermes**: встроенные STT (faster-whisper), wake word («Привет, Хермес» / «Hey Hermes»), TTS (Silero + встроенные провайдеры).
+4. ✅ **Jev-модели (local, Jev-Style-2B-Decision-v3)** для PreToolUse и оценки качества ответов.
+5. ✅ **NPU (FastFlowLM)** для STT и фоновых задач.
+6. ✅ **OpenCode** для кодинга (рядом с homelab).
+7. ✅ **RAG на Qdrant**: код, документация, заметки.
+8. ✅ **Мониторинг Grafana + Prometheus** с отслеживанием энергопотребления NPU/iGPU.
+9. ✅ **VPN и доступ извне**: AmneziaWG, Headscale, Cloudflare Tunnel (все варианты).
+10. ✅ **Режимы AI / Gaming / Media** через веб-интерфейс.
+11. ✅ **Human-in-the-loop** для опасных операций. *(через Jev hooks `approve` — Фаза 3)*
+12. ✅ **Ежедневные бэкапы** в 3:00. *(systemd `homelab-backup.timer` — Фаза 0)*
 
 **ОС**: Ubuntu Desktop 26.04 LTS (сохраняем Steam/Proton).
 **Железо**: Ryzen AI 9 HX 370, Radeon 890M, 32 ГБ RAM (позже 128 ГБ).
@@ -21,6 +28,8 @@
 ---
 
 ## 📋 Фаза 0: Аудит и бэкап
+
+**Статус:** ✅ В коде — `scripts/backup.sh`, `scripts/systemd/homelab-backup.{service,timer}` (03:00), `scripts/flm_validate.sh`, `scripts/flm_asr_serve.sh`, `docs/backup.md`. 🟡 Хостовые шаги (NPU-драйверы, реальный бэкап, `flm validate`) — не выполнены (с нуля).
 
 **Цель**: Зафиксировать текущее состояние, создать полный бэкап, подготовить почву.
 
@@ -58,6 +67,8 @@
 ---
 
 ## 📋 Фаза 1: Установка Hermes и миграция
+
+**Статус:** ✅ В коде — `hermes/` (skills + CLI + `homelab_tools/`), `config.yaml.example` (`qwen3:8b`, 65536), тесты, runbook. `moltbot-api` **удалён в Фазе 11**. 🟡 Хостовые шаги (`hermes run`, `hermes doctor`) — не выполнены (с нуля).
 
 **Цель**: Установить Hermes, перенести функционал `moltbot-api`, настроить базовое подключение к Ollama.
 
@@ -106,6 +117,8 @@
 
 ## 📋 Фаза 2: Голосовой стек Hermes
 
+**Статус:** ✅ В коде — `ansible/playbooks/voice.yml`, wake word (RU/EN), STT faster-whisper, TTS Edge+Silero, `make install-voice`, docs. 🟡 Хостовые шаги — не выполнены (с нуля).
+
 **Цель**: Полностью перейти на встроенные голосовые функции Hermes.
 
 **Задачи**:
@@ -144,6 +157,8 @@
 ---
 
 ## 📋 Фаза 3: Jev-модели (local)
+
+**Статус:** ✅ В коде — hooks `hermes/hooks/jev_*`, `guard_config.homelab.json`, тесты, `scripts/jev_style_serve.sh`, docs. HITL через `approve`. 🟡 Хостовые шаги — не выполнены (с нуля).
 
 **Цель**: Внедрить Jev-Style-2B-Decision-v3 для PreToolUse и оценки качества.
 
@@ -184,6 +199,8 @@
 
 ## 📋 Фаза 4: NPU для STT (FastFlowLM)
 
+**Статус:** ✅ В коде — `scripts/flm_validate.sh`, `scripts/flm_asr_serve.sh`, Ansible role voice (`flm-asr.service.j2`), `make install-voice-npu`, docs. 🟡 Хостовые шаги (драйверы Ryzen AI/XRT, `flm validate`) — не выполнены (с нуля).
+
 **Цель**: Задействовать NPU для энергоэффективного STT.
 
 **Задачи**:
@@ -211,6 +228,8 @@
 ---
 
 ## 📋 Фаза 5: Кодинг-ассистент OpenCode
+
+**Статус:** ✅ В коде — `config/opencode/opencode.json`, `Modelfile` (num_ctx 65536), `docs/opencode.md`. 🟡 Хостовые шаги — не выполнены (с нуля).
 
 **Цель**: Запустить OpenCode рядом с homelab.
 
@@ -247,6 +266,8 @@
 
 ## 📋 Фаза 6: RAG на Qdrant
 
+**Статус:** ✅ В коде — `qdrant` в compose, `scripts/rag/*`, `docs/rag-qdrant.md`. 🟡 Хостовый ingest — не выполнены (с нуля).
+
 **Цель**: Загрузить код и документацию в Qdrant, подключить к Hermes.
 
 **Задачи**:
@@ -280,6 +301,8 @@
 
 ## 📋 Фаза 7: Мониторинг (Grafana + Prometheus)
 
+**Статус:** ✅ В коде — профиль `monitoring`, `monitoring/{grafana,prometheus}`, `all-smi-api.service.example`, docs. 🟡 Хостовый шаг (бинарник `all-smi`) — не выполнены (с нуля).
+
 **Цель**: Вынести мониторинг в отдельный профиль, добавить энергопотребление NPU/iGPU.
 
 **Задачи**:
@@ -305,6 +328,8 @@
 
 ## 📋 Фаза 8: VPN и доступ извне
 
+**Статус:** ✅ В коде — `ansible/playbooks/remote_access.yml`, role `remote_access`, `docs/remote-access.md`. 🟡 Внешние ресурсы (VPS, домен, секреты) — не выполнены (с нуля).
+
 **Цель**: Настроить все варианты доступа: AmneziaWG, Headscale, Cloudflare Tunnel.
 
 **Задачи**:
@@ -327,6 +352,8 @@
 
 ## 📋 Фаза 9: Режимы AI / Gaming / Media
 
+**Статус:** ✅ В коде — `scripts/homelab_mode.sh`, executor `:8092`, systemd-юниты, том `runtime/homelab-mode`, `system_api` (эндпоинт), docs. 🟡 Хостовый шаг (systemd-юниты) — не выполнены (с нуля).
+
 **Цель**: Реализовать переключение режимов через веб-интерфейс.
 
 **Задачи**:
@@ -347,6 +374,8 @@
 
 ## 📋 Фаза 10: Апгрейд до 128 ГБ и тяжёлые модели (опционально)
 
+**Статус:** ⬜ Не реализовано — опциональная фаза, требует апгрейда железа (128 ГБ DDR5).
+
 **Цель**: После апгрейда RAM внедрить более мощные модели.
 
 **Задачи**:
@@ -362,6 +391,26 @@
 - Скорость ≥2 токенов/с для 70B.
 
 **Rollback**: Вернуться к 32 ГБ, использовать модели 30B.
+
+---
+
+## 📋 Фаза 11: Полный отказ от moltbot на уровне кода
+
+**Статус:** ✅ **Выполнено в коде** (2026-12-01). `moltbot_api/` удалён, стек стартует без него, чат/голос — в Hermes, не-чатовые эндпоинты — в `system_api`.
+
+**Цель**: Убрать `moltbot_api` и все связанные хвосты, чтобы при разворачивании не осталось ни одного компонента moltbot.
+
+**Что сделано:**
+1. **Инструменты вынесены** в самодостаточный пакет `hermes/homelab_tools/` (weather/news/web_search/media_control/home_assistant/timers/versions + `cache.py`); CLI-обёртки `hermes/tools/*` больше не делают `sys.path.insert('moltbot_api')`.
+2. **Оркестрация `main.py`** заменена на Hermes (нативные tool-selection + skills; HA → плагин `homeassistant`, web_search → встроенный tool).
+3. **Не-чатовые эндпоинты** переехали в новый сервис `system_api/` (`/v1/system/homelab-mode`, `/v1/system/status`, `/v1/system/services`); `/v1/settings/weather` удалён (→ память Hermes).
+4. **Клиенты обновлены**: `web_ui/` (чат → Hermes OpenAI API `:8642`, системные → `system-api`), `homelab_app/` (Flutter, OpenAI Chat Completions).
+5. **Инфраструктура**: `docker-compose.yml` (`system-api`, `web-ui` вместо `moltbot-api`/`moltbot-ui`), nginx (`web-ui.nginx.conf`), `homelab_mode.sh`, RAG-индексация, CI, Makefile, Ansible (`moltbot_*` → `homelab_*`), k8s (`charts/homelab`).
+6. **`moltbot_api/` удалён** из репозитория.
+
+**Осталось на хосте** (не в коде): запустить `hermes gateway` с `API_SERVER_ENABLED=true`/`:8642`/`API_SERVER_KEY`, настроить `API_SERVER_HOST`/`API_SERVER_CORS_ORIGINS` для доступа UI, проверить `docker compose config` и прогон CI.
+
+**Rollback**: `git revert` до состояния с `moltbot-api`; Hermes остаётся необязательным, пока не принят.
 
 ---
 
@@ -400,4 +449,4 @@
 
 ## ✅ Итог
 
-План разбит на 10 фаз, каждая с acceptance criteria и rollback. Первые 9 фаз — на 32 ГБ, последняя — после апгрейда до 128 ГБ. Hermes становится центральным агентом, Jev-модели обеспечивают безопасность и качество, NPU разгружает iGPU, OpenCode даёт кодинг, Qdrant — RAG, Grafana — мониторинг. VPN-доступ реализован через AmneziaWG, Headscale и Cloudflare Tunnel.
+План разбит на 11 фаз, каждая с acceptance criteria и rollback. Фазы 0–9 — на 32 ГБ, фаза 10 — после апгрейда до 128 ГБ (опционально), фаза 11 — полный отказ от `moltbot-api` в коде (выполнена). Hermes становится центральным агентом, Jev-модели обеспечивают безопасность и качество, NPU разгружает iGPU, OpenCode даёт кодинг, Qdrant — RAG, Grafana — мониторинг. VPN-доступ реализован через AmneziaWG, Headscale и Cloudflare Tunnel.

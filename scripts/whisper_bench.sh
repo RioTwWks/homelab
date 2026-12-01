@@ -37,7 +37,7 @@ BIN="${WHISPER_CPP_DIR}/build/bin/whisper-server"
 [[ -x "${BIN}" ]] || die "whisper-server not found at ${BIN}"
 [[ -f "${WHISPER_MODEL}" ]] || die "model not found at ${WHISPER_MODEL}"
 
-TMP_DIR="${TMPDIR:-/tmp}/moltbot-whisper-bench"
+TMP_DIR="${TMPDIR:-/tmp}/homelab-whisper-bench"
 mkdir -p "${TMP_DIR}"
 
 if [[ -z "${BENCH_WAV}" ]]; then

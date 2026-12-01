@@ -7,7 +7,7 @@ DRY="${DRY_RUN:-0}"
 log(){ printf '[homelab-mode] %s\n' "$*"; }
 run(){ [[ "$DRY" == 1 ]] && log "[dry-run] $*" || { log "+ $*"; "$@"; }; }
 ws(){ mkdir -p "$(dirname "$S")"; n=$(date +%s); printf '{"mode":"%s","updated_at":%s,"applied_at":%s,"message":"%s","details":{}}\n' "$1" "$n" "$n" "$2" >"$S"; }
-core(){ [[ -f "$C" ]] && run docker compose -f "$C" up -d redis qdrant mqtt moltbot-api media-api; }
+core(){ [[ -f "$C" ]] && run docker compose -f "$C" up -d redis qdrant mqtt system-api media-api; }
 ollama_on(){ systemctl list-unit-files ollama.service &>/dev/null 2>&1 && run sudo systemctl start ollama || true; }
 ollama_off(){ command -v ollama &>/dev/null && ollama ps -q 2>/dev/null | while read -r i; do [[ -n "$i" ]] && run ollama stop "$i"; done; systemctl is-active ollama &>/dev/null 2>&1 && run sudo systemctl stop ollama || true; }
 case "${1:-status}" in

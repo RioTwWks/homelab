@@ -1,0 +1,26 @@
+---
+- name: Ensure install directory exists
+  ansible.builtin.stat:
+    path: "{{ homelab_install_dir }}/docker-compose.yml"
+  register: compose_file
+
+- name: Fail if docker-compose.yml missing
+  ansible.builtin.fail:
+    msg: "docker-compose.yml not found in {{ homelab_install_dir }}"
+  when: not compose_file.stat.exists
+
+- name: Render .env for docker compose
+  ansible.builtin.template:
+    src: env.j2
+    dest: "{{ homelab_install_dir }}/.env"
+    mode: "0600"
+  notify: Restart homelab stack
+
+- name: Start Docker Compose stack
+  community.docker.docker_compose_v2:
+    project_src: "{{ homelab_install_dir }}"
+    project_name: "{{ homelab_compose_project_name }}"
+    profiles: "{{ homelab_profiles }}"
+    build: always
+    state: present
+  register: compose_up

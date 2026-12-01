@@ -80,7 +80,7 @@ function generateAssistantReply(text: string, intent: string, sessionId: string)
 
   if (intent === "news") {
     return {
-      reply: `- Релиз Moltbot v3: добавлена поддержка FastFlowLM NPU и локального кэширования.\n- Home Assistant 2026.10: новые возможности автоматизации климата и сценариев.\n- Ollama оптимизировала квантование для локальных моделей 7B на потребительских GPU.\n- Qdrant обновил движок векторного поиска с поддержкой гибридной фильтрации.\n- Вышла новая версия медиа-сервера с поддержкой аппаратного декодирования AV1.`,
+      reply: `- Релиз Hermes v3: добавлена поддержка FastFlowLM NPU и локального кэширования.\n- Home Assistant 2026.10: новые возможности автоматизации климата и сценариев.\n- Ollama оптимизировала квантование для локальных моделей 7B на потребительских GPU.\n- Qdrant обновил движок векторного поиска с поддержкой гибридной фильтрации.\n- Вышла новая версия медиа-сервера с поддержкой аппаратного декодирования AV1.`,
       usedModel: "news-tool",
     };
   }
@@ -144,7 +144,7 @@ function generateAssistantReply(text: string, intent: string, sessionId: string)
 
   if (intent === "version") {
     return {
-      reply: `Moltbot: v3.2.0 (FastFlowLM / Node.js)\nOllama: v0.5.8\nHome Assistant Core: 2026.10\nQdrant: v1.13.0\nWhisper Server: ggml-large-v3`,
+      reply: `Hermes: v3.2.0 (FastFlowLM / Node.js)\nOllama: v0.5.8\nHome Assistant Core: 2026.10\nQdrant: v1.13.0\nWhisper Server: ggml-large-v3`,
       usedModel: "version-tool",
     };
   }
@@ -152,13 +152,13 @@ function generateAssistantReply(text: string, intent: string, sessionId: string)
   // General Chat
   if (t.includes("привет") || t.includes("здравствуй")) {
     return {
-      reply: "Привет! Я Moltbot — голосовой и текстовый ассистент твоего homelab. Могу управлять умным домом, переключать режимы системы, ставить таймеры, узнавать погоду и новости или управлять медиа.",
+      reply: "Привет! Я Hermes — голосовой и текстовый ассистент твоего homelab. Могу управлять умным домом, переключать режимы системы, ставить таймеры, узнавать погоду и новости или управлять медиа.",
       usedModel: process.env.OLLAMA_MODEL_CHAT || "qwen2.5:7b",
     };
   }
   if (t.includes("кто ты") || t.includes("что ты умеешь")) {
     return {
-      reply: "Я Moltbot — локальный центр управления домашним сервером. Я слежу за службами, переключаю системные профили (AI, Gaming, Media), управляю умным домом Home Assistant и медиаплеером.",
+      reply: "Я Hermes — локальный центр управления домашним сервером. Я слежу за службами, переключаю системные профили (AI, Gaming, Media), управляю умным домом Home Assistant и медиаплеером.",
       usedModel: process.env.OLLAMA_MODEL_CHAT || "qwen2.5:7b",
     };
   }
@@ -181,7 +181,7 @@ app.get("/api/healthz", handleHealth);
 // Root / API info
 const handleRoot = (_req: Request, res: Response) => {
   res.json({
-    name: "moltbot-api",
+    name: "system-api",
     ok: true,
     paths: {
       health: "/healthz",
@@ -359,8 +359,8 @@ const postChatStreamHandler = async (req: Request, res: Response) => {
 app.post("/v1/chat/stream", postChatStreamHandler);
 app.post("/api/v1/chat/stream", postChatStreamHandler);
 
-// Static files from moltbot_ui
-const uiDir = path.join(process.cwd(), "moltbot_ui");
+// Static files from web_ui
+const uiDir = path.join(process.cwd(), "web_ui");
 app.use(express.static(uiDir));
 
 // Fallback to index.html for SPA routes
@@ -369,5 +369,5 @@ app.get("*", (_req: Request, res: Response) => {
 });
 
 app.listen(PORT, HOST, () => {
-  console.log(`[moltbot-hub] Server running at http://${HOST}:${PORT}`);
+  console.log(`[homelab-hub] Server running at http://${HOST}:${PORT}`);
 });

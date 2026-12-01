@@ -5,7 +5,7 @@ from _runtime import init_runtime
 
 def main(args):
     init_runtime()
-    from app.tools.media_control import media_reply_text, parse_media_command
+    from homelab_tools.media_control import media_reply_text, parse_media_command
     cmd = parse_media_command(args.text)
     if not cmd:
         return {"answer": "Медиа-команда не распознана."}

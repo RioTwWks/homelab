@@ -14,11 +14,11 @@ hermes doctor && hermes run "Привет"
 
 ---
 
-## Legacy MVP (push-to-talk, moltbot-api)
+## Legacy MVP (push-to-talk, system-api)
 
 Цель: минимальная голосовая цепочка:
 
-`микрофон → STT → moltbot-api (/v1/chat) → TTS → колонки`
+`микрофон → STT → system-api (/v1/chat) → TTS → колонки`
 
 По умолчанию используется **push-to-talk** (запуск скрипта = начало записи). Опционально можно включить **wake word**: при произнесении ключевой фразы автоматически запускается этот же контур. См. [Wake word (документация)](./wake-word.md) и переменные в `scripts/voice_mvp.env.example` (секция Wake word).
 

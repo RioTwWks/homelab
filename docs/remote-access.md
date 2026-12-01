@@ -31,7 +31,7 @@
         └───────────────┴───────────────┘
                         │
               Ubuntu homelab (LAN)
-         moltbot-api :18080, UI :18079, …
+         system-api :18080, UI :18079, …
 ```
 
 На homelab **не обязательно** поднимать все три сразу: EU/RU VPS и Cloudflare настраиваются по документу ниже; на самой машине обычно достаточно **клиента Tailscale/Headscale** и/или **cloudflared**.
@@ -170,9 +170,9 @@ make remote-access EXTRA_VARS="-e remote_access_install_cloudflared=true"
 
 ```yaml
 remote_access_cloudflare_ingress:
-  - hostname: moltbot.example.com
+  - hostname: homelab.example.com
     service: http://localhost:18079
-  - hostname: api-moltbot.example.com
+  - hostname: api-homelab.example.com
     service: http://localhost:18080
 ```
 
@@ -181,8 +181,8 @@ remote_access_cloudflare_ingress:
 ### 3.3 Проверка
 
 ```bash
-curl -sI https://moltbot.example.com
-curl -s https://api-moltbot.example.com/healthz
+curl -sI https://homelab.example.com
+curl -s https://api-homelab.example.com/healthz
 ```
 
 ### 3.4 Rollback
@@ -198,8 +198,8 @@ sudo systemctl disable --now cloudflared
 
 | Сервис | Порт (LAN) | AmneziaWG | Headscale | Cloudflare Tunnel |
 |--------|------------|-----------|-----------|-------------------|
-| moltbot-api | 18080 | ✓ LAN | ✓ mesh | ✓ (с auth на edge) |
-| moltbot-ui | 18079 | ✓ | ✓ | ✓ предпочтительно |
+| system-api | 18080 | ✓ LAN | ✓ mesh | ✓ (с auth на edge) |
+| web-ui | 18079 | ✓ | ✓ | ✓ предпочтительно |
 | Home Assistant | 8123 | ✓ | ✓ | ⚠ только с Cloudflare Access |
 | Grafana | профиль monitoring | ✓ | ✓ | ✓ + Access |
 | Ollama | 11434 | ✓ LAN only | ✓ ACL | ✗ не публиковать |

@@ -60,5 +60,5 @@
 - name: Render legacy voice_mvp.env
   ansible.builtin.template:
     src: voice_mvp.env.j2
-    dest: "{{ moltbot_install_dir }}/scripts/voice_mvp.env"
+    dest: "{{ homelab_install_dir }}/scripts/voice_mvp.env"
     mode: "0644"

@@ -1,5 +1,5 @@
 [Unit]
-Description=Moltbot timer worker
+Description=Homelab timer worker
 After=network-online.target docker.service
 Wants=network-online.target
 
@@ -7,9 +7,9 @@ Wants=network-online.target
 Type=simple
 User={{ voice_user }}
 Group={{ voice_user }}
-WorkingDirectory={{ moltbot_install_dir }}
+WorkingDirectory={{ homelab_install_dir }}
 Environment=HOME={{ ansible_env.HOME }}
-ExecStart={{ silero_venv }}/bin/python {{ moltbot_install_dir }}/scripts/timer_worker.py
+ExecStart={{ silero_venv }}/bin/python {{ homelab_install_dir }}/scripts/timer_worker.py
 Restart=always
 RestartSec=5
 StandardOutput=journal

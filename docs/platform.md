@@ -47,7 +47,7 @@ Ubuntu 26.04 LTS Desktop
 │   └── TV UI / браузер kiosk
 │
 ├── Docker Compose (homelab)
-│   ├── moltbot-api, media-api, moltbot-ui
+│   ├── system-api, media-api, web-ui
 │   ├── Redis, Qdrant, MQTT
 │   └── профили: ha, storage, photos, gitlab, torrents, search
 │
@@ -149,8 +149,8 @@ curl -s http://localhost:18080/healthz | jq
 | Сервис | Порт по умолчанию |
 |--------|-------------------|
 | Ollama | 11434 |
-| moltbot-api | 18080 |
-| moltbot-ui | см. `docker-compose.yml` |
+| system-api | 18080 |
+| web-ui | см. `docker-compose.yml` |
 | Home Assistant | 8123 |
 | media-api executor | 8091 (хост) |
 | whisper-server | 8099 (хост) |

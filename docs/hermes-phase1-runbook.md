@@ -6,4 +6,4 @@
 4. `./scripts/hermes-validate-tools.sh`
 5. `hermes run "Привет, что ты умеешь?"`
 
-moltbot-api stays on port 18080 until acceptance.
+system-api stays on port 18080 until acceptance.

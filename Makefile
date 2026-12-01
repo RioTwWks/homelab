@@ -1,11 +1,11 @@
-# Moltbot homelab — Makefile + Ansible installer
+# Homelab homelab — Makefile + Ansible installer
 #
 # Quick start:
 #   make configure    # interactive wizard → ansible/group_vars/local.yml
 #   make install      # full deploy (preset from local.yml or minimal)
 #   make health       # check API
 #
-# Presets (override moltbot_preset in local.yml or pass on CLI):
+# Presets (override homelab_preset in local.yml or pass on CLI):
 #   make install-minimal   # ui only
 #   make install-voice     # ui + search + voice stack + whisper systemd
 #   make install-full      # all optional profiles
@@ -22,7 +22,7 @@ LOCAL_VARS := $(ANSIBLE_DIR)/group_vars/local.yml
 ANSIBLE := cd $(ANSIBLE_DIR) && ansible-playbook
 ANSIBLE_ARGS :=
 
-# Optional extra vars from CLI: make deploy EXTRA_VARS="-e moltbot_preset=full"
+# Optional extra vars from CLI: make deploy EXTRA_VARS="-e homelab_preset=full"
 ifdef EXTRA_VARS
   ANSIBLE_ARGS += $(EXTRA_VARS)
 endif
@@ -51,16 +51,16 @@ install: ## Configure (if needed) + deploy + health check
 	@$(MAKE) health
 
 install-minimal: ## Preset: core stack + web UI
-	@$(MAKE) deploy EXTRA_VARS="-e moltbot_preset=minimal"
+	@$(MAKE) deploy EXTRA_VARS="-e homelab_preset=minimal"
 
 install-voice: ## Preset: minimal + search + Hermes voice (optional NPU STT systemd)
-	@$(MAKE) deploy EXTRA_VARS="-e moltbot_preset=voice -e moltbot_enable_voice=true -e voice_backend=hermes -e moltbot_enable_systemd_whisper=false"
+	@$(MAKE) deploy EXTRA_VARS="-e homelab_preset=voice -e homelab_enable_voice=true -e voice_backend=hermes -e homelab_enable_systemd_whisper=false"
 
 install-voice-npu: ## Hermes voice + FastFlowLM NPU STT (flm-asr systemd)
-	@$(MAKE) deploy EXTRA_VARS="-e moltbot_preset=voice -e moltbot_enable_voice=true -e voice_backend=hermes -e hermes_enable_npu_stt=true -e moltbot_enable_systemd_flm_asr=true -e moltbot_enable_systemd_whisper=false"
+	@$(MAKE) deploy EXTRA_VARS="-e homelab_preset=voice -e homelab_enable_voice=true -e voice_backend=hermes -e hermes_enable_npu_stt=true -e homelab_enable_systemd_flm_asr=true -e homelab_enable_systemd_whisper=false"
 
 install-full: ## Preset: all compose profiles + backup timer
-	@$(MAKE) deploy EXTRA_VARS="-e moltbot_preset=full -e moltbot_enable_voice=true -e voice_backend=hermes -e moltbot_enable_systemd_whisper=false -e moltbot_enable_backup_timer=true"
+	@$(MAKE) deploy EXTRA_VARS="-e homelab_preset=full -e homelab_enable_voice=true -e voice_backend=hermes -e homelab_enable_systemd_whisper=false -e homelab_enable_backup_timer=true"
 
 voice: ansible-deps ## Voice stack only (whisper, TTS, voice_mvp.env)
 	@test -f $(LOCAL_VARS) || { echo "Run 'make configure' first"; exit 1; }
@@ -75,7 +75,7 @@ systemd: ansible-deps ## Install systemd units (whisper, timer-worker, backup)
 	$(ANSIBLE) $(PLAYBOOK_SITE) --tags systemd $(ANSIBLE_ARGS)
 
 up: ## docker compose up (uses profiles from local.yml if present)
-	@PROFILES=$$(grep -E '^moltbot_profiles:' $(LOCAL_VARS) 2>/dev/null | sed 's/.*\[//;s/\]//;s/"//g;s/,/ /g' || echo "ui"); \
+	@PROFILES=$$(grep -E '^homelab_profiles:' $(LOCAL_VARS) 2>/dev/null | sed 's/.*\[//;s/\]//;s/"//g;s/,/ /g' || echo "ui"); \
 		echo "Profiles: $$PROFILES"; \
 		cd $(ROOT_DIR) && docker compose $$(for p in $$PROFILES; do echo --profile $$p; done) up -d --build
 
@@ -85,12 +85,12 @@ down: ## docker compose down
 ps: ## docker compose ps
 	@cd $(ROOT_DIR) && docker compose ps
 
-health: ## curl moltbot-api /healthz
+health: ## curl system-api /healthz
 	@curl -sf http://localhost:18080/healthz | (command -v jq >/dev/null && jq . || cat) || \
 		{ echo "API not reachable at http://localhost:18080/healthz"; exit 1; }
 
-logs: ## follow moltbot-api logs
-	@cd $(ROOT_DIR) && docker compose logs -f moltbot-api
+logs: ## follow system-api logs
+	@cd $(ROOT_DIR) && docker compose logs -f system-api
 
 backup-timer: ansible-deps ## Enable homelab-backup systemd timer
 	@test -f $(LOCAL_VARS) || { echo "Run 'make configure' first"; exit 1; }

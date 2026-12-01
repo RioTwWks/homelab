@@ -1,5 +1,5 @@
 {
-  "name": "moltbot-homelab-hub",
+  "name": "homelab-hub",
   "version": "1.0.0",
   "type": "module",
   "scripts": {

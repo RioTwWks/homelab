@@ -31,7 +31,7 @@ Enable:
 
 ```yaml
 hermes_enable_npu_stt: true
-moltbot_enable_systemd_flm_asr: true
+homelab_enable_systemd_flm_asr: true
 flm_pmode: powersaver
 ```
 

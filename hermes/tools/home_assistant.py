@@ -5,7 +5,7 @@ from _runtime import init_runtime
 
 def main(args):
     init_runtime()
-    from app.tools.home_assistant import execute_ha_command, ha_reply_text, is_ha_configured, parse_ha_command
+    from homelab_tools.home_assistant import execute_ha_command, ha_reply_text, is_ha_configured, parse_ha_command
     cmd = parse_ha_command(args.text)
     if not cmd:
         return {"answer": "Команда не распознана."}

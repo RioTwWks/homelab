@@ -13,7 +13,7 @@ elif python3 -c "import pytest" 2>/dev/null; then
 else
   echo "Installing Hermes tool test deps into $VENV ..."
   python3 -m venv "$VENV"
-  "$VENV/bin/pip" install -q -r "$ROOT/moltbot_api/requirements.txt" -r "$ROOT/moltbot_api/requirements-dev.txt"
+  "$VENV/bin/pip" install -q -r "$ROOT/hermes/requirements.txt" -r "$ROOT/hermes/requirements-dev.txt"
   PY="$VENV/bin/python"
 fi
 

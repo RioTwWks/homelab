@@ -46,7 +46,7 @@ command -v arecord >/dev/null 2>&1 || die "arecord not found (alsa-utils)"
 BIN="${WHISPER_CPP_DIR}/build/bin/whisper-server"
 [[ -x "${BIN}" ]] || die "whisper-server not found at ${BIN} (build whisper.cpp)"
 
-TMP_DIR="${TMPDIR:-/tmp}/moltbot-whisper-compare"
+TMP_DIR="${TMPDIR:-/tmp}/homelab-whisper-compare"
 mkdir -p "${TMP_DIR}"
 
 if [[ -z "${BENCH_WAV}" ]]; then

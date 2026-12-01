@@ -3,4 +3,4 @@ kind: Namespace
 metadata:
   name: media
   labels:
-    app.kubernetes.io/part-of: moltbot
+    app.kubernetes.io/part-of: homelab

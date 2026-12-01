@@ -1,10 +1,10 @@
 ---
 # Paths — resolved in playbook pre_tasks from playbook_dir (override in local.yml if needed)
-moltbot_install_dir: ""
-moltbot_compose_project_name: homelab
+homelab_install_dir: ""
+homelab_compose_project_name: homelab
 
 # Preset → docker compose profiles
-moltbot_profile_presets:
+homelab_profile_presets:
   minimal:
     - ui
   voice:
@@ -26,17 +26,17 @@ moltbot_profile_presets:
     - search
     - gitlab
 
-# Active preset if moltbot_profiles not set explicitly
-moltbot_preset: minimal
+# Active preset if homelab_profiles not set explicitly
+homelab_preset: minimal
 
-# Resolved in playbook pre_tasks from moltbot_preset or explicit list in local.yml
+# Resolved in playbook pre_tasks from homelab_preset or explicit list in local.yml
 
 # Feature flags
-moltbot_enable_voice: false
-moltbot_enable_ollama: true
-moltbot_enable_systemd_whisper: false
-moltbot_enable_systemd_timer_worker: false
-moltbot_enable_backup_timer: false
+homelab_enable_voice: false
+homelab_enable_ollama: true
+homelab_enable_systemd_whisper: false
+homelab_enable_systemd_timer_worker: false
+homelab_enable_backup_timer: false
 
 # Ollama
 ollama_base_url: http://host.docker.internal:11434
@@ -87,7 +87,7 @@ hermes_enable_npu_stt: false
 flm_serve_model: gemma3:1b
 flm_serve_port: 52625
 flm_pmode: powersaver
-moltbot_enable_systemd_flm_asr: false
+homelab_enable_systemd_flm_asr: false
 
 whisper_cpp_dir: "{{ ansible_env.HOME }}/.local/src/whisper.cpp"
 whisper_model_name: medium
@@ -110,9 +110,9 @@ remote_access_cloudflare_tunnel_id: ""
 remote_access_cloudflare_credentials_path: /etc/cloudflared/credentials.json
 remote_access_cloudflare_config_path: /etc/cloudflared/config.yml
 remote_access_cloudflare_ingress:
-  - hostname: moltbot.example.com
+  - hostname: homelab.example.com
     service: http://localhost:18079
-  - hostname: api-moltbot.example.com
+  - hostname: api-homelab.example.com
     service: http://localhost:18080
 remote_access_tailscale_hostname: homelab
 remote_access_tailscale_accept_routes: true

@@ -2,7 +2,7 @@
 
 Чеклист валидации и host-only шаги (Agent B2): [runbook-voice-monitoring.md](./runbook-voice-monitoring.md).
 
-Отдельный Docker Compose профиль **`monitoring`**: метрики хоста (CPU, RAM, диск), энергопотребление **iGPU/NPU** через [all-smi](https://github.com/lablup/all-smi) на хосте, задержки **Ollama** и **moltbot-api** через blackbox-exporter.
+Отдельный Docker Compose профиль **`monitoring`**: метрики хоста (CPU, RAM, диск), энергопотребление **iGPU/NPU** через [all-smi](https://github.com/lablup/all-smi) на хосте, задержки **Ollama** и **system-api** через blackbox-exporter.
 
 Grafana и standalone Prometheus **не** входят в профиль `gitlab` (фаза 7 homelab redesign). Встроенный Prometheus GitLab Omnibus по-прежнему доступен на порту `9090`, только если поднят `gitlab`.
 
@@ -83,7 +83,7 @@ NPU может отображаться в all-smi как отдельное у�
 |-----|----------|---------|
 | `node` | `node-exporter` | CPU, RAM, диск, сеть |
 | `all-smi` | хост `:19095` | энергия/температура GPU и NPU |
-| `blackbox` | Ollama `11434/api/tags`, moltbot `18080/healthz` | `probe_duration_seconds` (латентность), `probe_success` |
+| `blackbox` | Ollama `11434/api/tags`, homelab `18080/healthz` | `probe_duration_seconds` (латентность), `probe_success` |
 
 Латентность **генерации токенов** LLM blackbox не измеряет — только доступность и RTT HTTP до Ollama. Для глубокой диагностики смотрите логи Ollama или добавьте отдельный exporter позже.
 

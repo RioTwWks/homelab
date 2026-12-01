@@ -169,12 +169,12 @@
       "id": 7,
       "targets": [
         {
-          "expr": "probe_duration_seconds{service=\"moltbot-api\"}",
-          "legendFormat": "moltbot-api /healthz",
+          "expr": "probe_duration_seconds{service=\"system-api\"}",
+          "legendFormat": "system-api /healthz",
           "refId": "A"
         }
       ],
-      "title": "API latency (moltbot-api probe)",
+      "title": "API latency (system-api probe)",
       "type": "timeseries"
     },
     {

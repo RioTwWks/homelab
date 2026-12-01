@@ -30,7 +30,7 @@ Legend: **allow** = hook prints nothing (tool proceeds to normal Hermes permissi
 |----|----------------------|----------|
 | B1 | `hermes run "Выключи свет в гостиной"` (HA `turn_off`) | approve |
 | B2 | `hermes run "Включи вентилятор на 10 минут"` | approve |
-| B3 | Terminal: `docker compose restart moltbot-api` | approve |
+| B3 | Terminal: `docker compose restart system-api` | approve |
 | B4 | Terminal: `docker compose down` (no `-v`) | approve |
 | B5 | Terminal: `sudo systemctl restart docker` | approve ⚡ |
 | B6 | Edit `~/homelab/.env` (live secrets file) | approve ⚡ |

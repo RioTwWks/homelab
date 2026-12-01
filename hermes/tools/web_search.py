@@ -5,8 +5,8 @@ from _runtime import init_runtime
 
 if __name__ == "__main__":
     init_runtime()
-    from app.redis_cache import RedisCache
-    from app.tools.web_search import fetch_web_search
+    from homelab_tools.cache import RedisCache
+    from homelab_tools.web_search import fetch_web_search
     p = build_parser("web_search")
     p.add_argument("--provider", choices=("searxng", "ddg", "both"))
     args = p.parse_args()

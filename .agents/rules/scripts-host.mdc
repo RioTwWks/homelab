@@ -12,7 +12,7 @@ alwaysApply: false
 
 | Файл | Роль |
 |------|------|
-| `voice_mvp.sh` | Push-to-talk: mic → Whisper → moltbot-api → TTS |
+| `voice_mvp.sh` | Push-to-talk: mic → Whisper → system-api → TTS |
 | `voice_mvp.env.example` | Шаблон конфига (копировать в `voice_mvp.env`, gitignored) |
 | `whisper_server_run.sh` | Pre-warmed whisper-server :8099 |
 | `silero_tts.py` | Silero TTS helper |

@@ -19,7 +19,7 @@ from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_INCLUDE_DIRS = ("docs", "moltbot_api/app", "media_api/app", "scripts")
+DEFAULT_INCLUDE_DIRS = ("docs", "system_api/app", "hermes/homelab_tools", "media_api/app", "scripts")
 DEFAULT_ROOT_FILES = ("README.md", "AGENTS.md")
 DEFAULT_EXTENSIONS = {".md", ".py", ".sh", ".yml", ".yaml", ".toml", ".json"}
 DEFAULT_EXCLUDE_DIR_NAMES = {

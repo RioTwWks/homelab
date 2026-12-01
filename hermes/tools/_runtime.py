@@ -2,18 +2,26 @@ from __future__ import annotations
 import os, sys
 from pathlib import Path
 
+def tools_dir() -> Path:
+    """Directory with the CLI wrappers (hermes/tools)."""
+    return Path(__file__).resolve().parent
+
+def hermes_dir() -> Path:
+    """Directory containing the `homelab_tools` package (hermes/)."""
+    return Path(__file__).resolve().parents[1]
+
 def repo_root() -> Path:
     if os.environ.get("HOMELAB_ROOT"):
         return Path(os.environ["HOMELAB_ROOT"]).expanduser().resolve()
     return Path(__file__).resolve().parents[2]
 
 def init_runtime() -> None:
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    # Make `_cli`/`_runtime` (siblings) and `homelab_tools` importable.
+    for d in (tools_dir(), hermes_dir()):
+        if str(d) not in sys.path:
+            sys.path.insert(0, str(d))
+
     root = repo_root()
-    api = root / "moltbot_api"
-    if not api.is_dir():
-        raise SystemExit(f"moltbot_api missing under {root}")
-    sys.path.insert(0, str(api))
     env = root / ".env"
     if env.is_file():
         for line in env.read_text(encoding="utf-8").splitlines():

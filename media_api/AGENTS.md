@@ -1,6 +1,6 @@
 # media_api
 
-FastAPI-сервис медиа-команд: принимает JSON-команды от moltbot-api и пересылает на host executor.
+FastAPI-сервис медиа-команд: принимает JSON-команды от system-api и пересылает на host executor.
 
 ## Запуск
 
@@ -45,6 +45,6 @@ pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest tests/ -v
 ```
 
-## Связь с moltbot-api
+## Связь с system-api
 
-Голосовые фразы парсятся в `moltbot_api/app/tools/media_control.py` → POST на `MEDIA_API_BASE_URL/v1/command`.
+Голосовые фразы парсятся в `system_api/app/tools/media_control.py` → POST на `MEDIA_API_BASE_URL/v1/command`.

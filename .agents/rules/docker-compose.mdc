@@ -1,6 +1,6 @@
 ---
 description: Docker Compose profiles, ports, override files, service wiring
-globs: docker-compose*.yml,moltbot_api/Dockerfile,media_api/Dockerfile,moltbot-ui.nginx.conf
+globs: docker-compose*.yml,system_api/Dockerfile,media_api/Dockerfile,web-ui.nginx.conf
 alwaysApply: false
 ---
 
@@ -8,14 +8,14 @@ alwaysApply: false
 
 ## Базовый стек (без профиля)
 
-`redis`, `qdrant`, `mqtt`, `moltbot-api` (18080→8080), `media-api` (8090)
+`redis`, `qdrant`, `mqtt`, `system-api` (18080→8080), `media-api` (8090)
 
 ## Профили
 
 | Profile | Сервисы | Порт |
 |---------|---------|------|
 | `ha` | homeassistant | 8123 |
-| `ui` | moltbot-ui (nginx) | 18079 |
+| `ui` | web-ui (nginx) | 18079 |
 | `storage` | nextcloud + db | 18082 |
 | `photos` | immich stack | 18083 |
 | `torrents` | qbittorrent, stremio, torrserver, jacred | 18084+ |
@@ -36,7 +36,7 @@ cp docker-compose.raid.example.yml docker-compose.override.yml
 docker compose -f docker-compose.yml -f docker-compose.raid.example.yml config
 ```
 
-## moltbot-api ↔ host
+## system-api ↔ host
 
 - `extra_hosts: host.docker.internal:host-gateway`
 - `OLLAMA_BASE_URL=http://host.docker.internal:11434`
@@ -44,7 +44,7 @@ docker compose -f docker-compose.yml -f docker-compose.raid.example.yml config
 
 ## SearXNG
 
-Из контейнера moltbot-api: `SEARXNG_BASE_URL=http://searxng:8080` (не localhost).
+Из контейнера system-api: `SEARXNG_BASE_URL=http://searxng:8080` (не localhost).
 
 ## Immich ML
 
@@ -52,4 +52,4 @@ docker compose -f docker-compose.yml -f docker-compose.raid.example.yml config
 
 ## nginx UI
 
-`moltbot-ui.nginx.conf`: `/api/` → `moltbot-api:8080`, статика из `moltbot_ui/`.
+`web-ui.nginx.conf`: `/api/` → `system-api:8080`, статика из `web_ui/`.

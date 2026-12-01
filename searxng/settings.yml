@@ -6,7 +6,7 @@ use_default_settings: true
 server:
   secret_key: "homelab-searxng-secret-change-me-if-public"
 
-# Allow JSON API (required for moltbot-api web search). Without this, ?format=json returns 403.
+# Allow JSON API (required for the Hermes web_search tool). Without this, ?format=json returns 403.
 search:
   formats:
     - html

@@ -1,10 +1,10 @@
 ---
-description: Flutter/Dart conventions for moltbot_app cross-platform client
-globs: moltbot_app/**/*.dart,moltbot_app/pubspec.yaml,moltbot_app/analysis_options.yaml
+description: Flutter/Dart conventions for homelab_app cross-platform client
+globs: homelab_app/**/*.dart,homelab_app/pubspec.yaml,homelab_app/analysis_options.yaml
 alwaysApply: false
 ---
 
-# Flutter app (moltbot_app)
+# Flutter app (homelab_app)
 
 ## Структура
 
@@ -12,7 +12,7 @@ alwaysApply: false
 lib/
   main.dart
   screens/          # home, chat, dashboard, server_config
-  src/api/          # moltbot_api.dart — HTTP client
+  src/api/          # system_api.dart — HTTP client
   src/models/
   src/settings/     # shared_preferences
   widgets/
@@ -24,12 +24,12 @@ test/
 - Прямой URL: `http://host:18080`
 - Через веб-UI proxy: `useApiPrefix=true` → `/api/v1/...` на порту 18079
 
-При добавлении эндпоинта в moltbot-api обновить `lib/src/api/moltbot_api.dart` и модели.
+При добавлении эндпоинта в system-api обновить `lib/src/api/system_api.dart` и модели.
 
 ## Команды
 
 ```bash
-cd moltbot_app
+cd homelab_app
 flutter pub get
 flutter analyze
 flutter test

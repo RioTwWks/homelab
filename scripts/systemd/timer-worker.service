@@ -9,7 +9,7 @@
 #   sudo journalctl -u timer-worker -f
 
 [Unit]
-Description=Moltbot timer worker (polls Redis for expired timers)
+Description=Homelab timer worker (polls Redis for expired timers)
 After=network-online.target redis.service
 Wants=network-online.target
 

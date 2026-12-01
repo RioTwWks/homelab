@@ -37,7 +37,7 @@ scrape_configs:
       - source_labels: [__param_target]
         regex: ".*/healthz"
         target_label: service
-        replacement: moltbot-api
+        replacement: system-api
 
   # all-smi API on the host (install + systemd: docs/monitoring.md).
   # Default port 19095 avoids conflict with GitLab embedded Prometheus (9090).

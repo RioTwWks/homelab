@@ -12,9 +12,9 @@ remote_access_cloudflare_config_path: /etc/cloudflared/config.yml
 
 # Example ingress — override in local.yml with real hostnames
 remote_access_cloudflare_ingress:
-  - hostname: moltbot.example.com
+  - hostname: homelab.example.com
     service: http://localhost:18079
-  - hostname: api-moltbot.example.com
+  - hostname: api-homelab.example.com
     service: http://localhost:18080
 
 remote_access_tailscale_hostname: homelab

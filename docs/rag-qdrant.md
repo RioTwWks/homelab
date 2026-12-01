@@ -14,7 +14,7 @@ ollama pull nomic-embed-text
 ./scripts/rag/search.sh "профиль storage docker compose"
 ```
 
-Коллекция: **`homelab_knowledge`**. Индекс: `docs/`, `moltbot_api/app/`, `media_api/app/`, `scripts/`, `README.md`, `AGENTS.md`.
+Коллекция: **`homelab_knowledge`**. Индекс: `docs/`, `system_api/app/`, `media_api/app/`, `scripts/`, `README.md`, `AGENTS.md`.
 
 ## Переменные
 

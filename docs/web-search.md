@@ -1,6 +1,6 @@
 ## Web search fallback (SearxNG + DuckDuckGo Instant Answer)
 
-Цель: если LLM **не уверен** в ответе на произвольный вопрос, MoltBot может выполнить web‑поиск и ответить **строго по найденным фактам**.
+Цель: если LLM **не уверен** в ответе на произвольный вопрос, Hermes может выполнить web‑поиск и ответить **строго по найденным фактам**.
 
 Поддерживаются провайдеры:
 - **SearxNG** (самохост, JSON API)
@@ -8,7 +8,7 @@
 
 ### Переменные окружения
 
-Все переменные задаются для сервиса `moltbot-api` (Docker).
+Все переменные задаются для сервиса `system-api` (Docker).
 
 - `ALLOW_INTERNET_TOOLS=true|false`
   - глобальный рубильник интернет‑tools
@@ -18,7 +18,7 @@
   - `ddg`: только DuckDuckGo Instant Answer
   - `both`: сначала SearxNG (если настроен), затем DDG как “добавка”
 - `SEARXNG_BASE_URL`
-  - базовый URL SearxNG. **Если SearxNG и moltbot-api в одном docker compose** (профиль `search`) — обязательно `http://searxng:8080`, иначе запросы из контейнера не дойдут и поиск будет пустой.
+  - базовый URL SearxNG. **Если SearxNG и system-api в одном docker compose** (профиль `search`) — обязательно `http://searxng:8080`, иначе запросы из контейнера не дойдут и поиск будет пустой.
   - Если SearxNG на хосте: `http://host.docker.internal:18081` (или твой порт).
 - `SEARXNG_X_FORWARDED_FOR=127.0.0.1`
 - `SEARXNG_X_REAL_IP=127.0.0.1`
@@ -39,7 +39,7 @@
 
 ### JSON спецификация tool’а (внутренний контракт)
 
-Tool реализован как функция `fetch_web_search(...)` в `moltbot_api/app/tools/web_search.py`.
+Tool реализован как функция `fetch_web_search(...)` в `system_api/app/tools/web_search.py`.
 
 #### Input
 
@@ -78,7 +78,7 @@ Tool реализован как функция `fetch_web_search(...)` в `molt
 
 ### “Промпт‑контракт” (2‑pass)
 
-Реализовано в `moltbot_api/app/main.py` только для `intent=chat` и только если:
+Реализовано в `system_api/app/main.py` только для `intent=chat` и только если:
 - `ALLOW_INTERNET_TOOLS=true`
 - `WEB_SEARCH_PROVIDER != off`
 
@@ -115,12 +115,12 @@ Tool реализован как функция `fetch_web_search(...)` в `molt
 docker compose --profile search up -d
 ```
 
-SearxNG будет доступен на порту **18081** (http://localhost:18081). Для moltbot-api в `.env` задай:
+SearxNG будет доступен на порту **18081** (http://localhost:18081). Для system-api в `.env` задай:
 
 - `WEB_SEARCH_PROVIDER=searxng` (или `both`)
 - `SEARXNG_BASE_URL=http://searxng:8080`
 
-Так moltbot-api будет обращаться к SearxNG по внутреннему имени контейнера. JSON API поддерживается образом по умолчанию (параметр `format=json` в запросе).
+Так system-api будет обращаться к SearxNG по внутреннему имени контейнера. JSON API поддерживается образом по умолчанию (параметр `format=json` в запросе).
 
 ### Важно про SearxNG JSON API
 

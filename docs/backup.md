@@ -29,7 +29,7 @@
 
 ### Что бэкапится
 
-- **Репозиторий** — compose, код (moltbot_api, media_api), scripts, docs, searxng; без .git и кешей. Файл **.env** кладётся в отдельный архив (храните его в безопасном месте).
+- **Репозиторий** — compose, код (system_api, media_api), scripts, docs, searxng; без .git и кешей. Файл **.env** кладётся в отдельный архив (храните его в безопасном месте).
 - **Критические тома Docker:** redis_data, qdrant_data, homeassistant_config, nextcloud_data, nextcloud_db_data, immich_upload, immich_db_data, qbittorrent_config. Остальные тома можно добавить в скрипт при необходимости.
 
 ### Скрипт и запуск

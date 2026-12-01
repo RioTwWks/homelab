@@ -22,7 +22,7 @@
 │                                              │
 │  ┌──────────────┐    ┌──────────────────┐   │
 │  │ Steam/Proton │    │ Docker Compose   │   │
-│  │ Kodi/Stremio │    │ moltbot-api, HA, │   │
+│  │ Kodi/Stremio │    │ system-api, HA, │   │
 │  │ браузер/TV UI│    │ Redis, media-api │   │
 │  └──────────────┘    │ Nextcloud, …     │   │
 │                      └──────────────────┘   │
@@ -45,7 +45,7 @@
     ↓             ↓             ↓
  Gaming        Homelab          AI
  Steam/Proton  Docker Compose   Ollama
- Kodi/Stremio  moltbot-api      Whisper
+ Kodi/Stremio  system-api      Whisper
  браузер       HA, Redis, …     TTS
     │             │             │
     └─────────────┴─────────────┘
@@ -59,20 +59,22 @@
 
 | На хосте (вне Docker) | В Docker |
 |----------------------|----------|
-| Ollama (`qwen3:4b`, `qwen3:8b`) | `moltbot-api` — оркестратор, интенты, tools |
-| Whisper STT (`whisper-server`, systemd) | Redis, Qdrant, MQTT |
-| TTS (Silero / Piper) | `media-api` |
+| Hermes (агент + OpenAI API `:8642`) | `system-api` — режимы/статусы, health-пробы |
+| Ollama (`qwen3:4b`, `qwen3:8b`) | Redis, Qdrant, MQTT |
+| Whisper STT (`whisper-server`, systemd) | `media-api` |
+| TTS (Silero / Piper) | |
 | Wake word (Porcupine / OpenWakeWord) | Home Assistant (профиль `ha`) |
 | Media executor (браузер, Kodi, MPRIS) | Nextcloud, Immich, GitLab, SearxNG, qBittorrent (профили) |
-| Kodi, Stremio, Chromium на HDMI | `moltbot-ui` |
+| Kodi, Stremio, Chromium на HDMI | `web-ui` |
 
 Ollama **не** заворачивают в Docker на desktop/Linux: на iGPU с shared RAM выигрывает нативный доступ к CPU и памяти.
 
 Связь между слоями — HTTP/WebSocket/MQTT:
 
-- STT → `moltbot-api` (`http://localhost:18080`)
-- `moltbot-api` → Ollama (`http://host.docker.internal:11434`)
-- `moltbot-api` → Home Assistant, `media-api`, внешние API погоды/новостей
+- STT → Hermes (агент на хосте, OpenAI API `:8642`)
+- Hermes → Ollama (`http://127.0.0.1:11434`)
+- Hermes → Home Assistant, `media-api`, внешние API погоды/новостей (через skills/tools)
+- `system-api` (`:18080`) → режимы homelab, health-пробы дашборда
 - `media-api` → executor на хосте (`MEDIA_EXECUTOR_URL`)
 
 ## Голосовой контур
@@ -81,19 +83,19 @@ Ollama **не** заворачивают в Docker на desktop/Linux: на iGPU
 flowchart LR
   Mic[Микрофон] --> Wake[Wake word]
   Wake --> STT[Whisper STT]
-  STT --> API[moltbot-api]
+  STT --> API[Hermes]
   API --> LLM[Ollama Qwen3]
   API --> Tools[HA / media / weather / news]
   LLM --> API
   Tools --> API
   API --> TTS[TTS]
   TTS --> Speaker[Динамики / HDMI]
-  API --> UI[moltbot-ui / TV]
+  API --> UI[web-ui / TV]
 ```
 
 1. **Wake word** (опционально) или push-to-talk — см. [voice-mvp.md](./voice-mvp.md), [wake-word.md](./wake-word.md).
 2. **STT** — `whisper-server` на хосте, модель держится в памяти (systemd).
-3. **moltbot-api** — маршрутизация: быстрые команды (`qwen3:4b`), диалог (`qwen3:8b`), детерминированные tools без LLM (пауза, свет).
+3. **Hermes** — агент-оркестратор: intent routing, вызов tools (погода/новости/медиа/HA/таймеры), диалог через Ollama (`qwen3:4b`/`qwen3:8b`).
 4. **Актуальные данные** — погода, новости, web-search подставляются как fact context перед генерацией; см. [web-search.md](./web-search.md), переменные в `.env`.
 5. **TTS** — Silero/Piper на хосте, вывод в колонки или HDMI.
 6. **Медиа** — голос → `media-api` → executor открывает URL в браузере или управляет Kodi/Stremio; см. [media-control.md](./media-control.md), [torrents.md](./torrents.md).
@@ -105,7 +107,7 @@ flowchart LR
 ```text
 BIOS → Ubuntu → systemd → docker.service → docker compose up
                                               ↓
-                                    moltbot-api, Redis, …
+                                    system-api, Redis, …
 ```
 
 Пользователь может позже открыть Steam, Kodi или браузер — homelab уже работает.
@@ -153,7 +155,7 @@ Proxmox уместен для чистого homelab без игр и без LLM
 
 ## Профили Docker Compose
 
-Базовый стек (`docker compose up -d`): Redis, Qdrant, MQTT, `moltbot-api`, `media-api`, `moltbot-ui`.
+Базовый стек (`docker compose up -d`): Redis, Qdrant, MQTT, `system-api`, `media-api`, `web-ui`.
 
 Опциональные профили (включаются по необходимости):
 

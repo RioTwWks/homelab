@@ -1,5 +1,6 @@
 # Hermes Phase 1 (homelab)
 
-Skills + CLI wrapping `moltbot_api/app/tools/*`. Runbook: `docs/hermes-phase1-runbook.md`. Mapping: `MIGRATION.md`.
+Skills + CLI, логика инструментов — в самодостаточном пакете `hermes/homelab_tools/`.
+Runbook: `docs/hermes-phase1-runbook.md`. Mapping: `MIGRATION.md`.
 
-`moltbot-api` stays in Docker until acceptance.
+Голос/чат — через нативный Hermes (OpenAI-совместимый API-сервер `:8642`).

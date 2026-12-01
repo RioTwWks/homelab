@@ -6,7 +6,7 @@
     mode: "0644"
   when:
     - voice_backend | default('hermes') == 'legacy'
-    - moltbot_enable_systemd_whisper | bool
+    - homelab_enable_systemd_whisper | bool
   notify: Reload systemd
 
 - name: Enable whisper-server (legacy stack)
@@ -17,7 +17,7 @@
     daemon_reload: true
   when:
     - voice_backend | default('hermes') == 'legacy'
-    - moltbot_enable_systemd_whisper | bool
+    - homelab_enable_systemd_whisper | bool
 
 - name: Install FLM ASR server systemd unit (Hermes NPU STT)
   ansible.builtin.template:
@@ -27,7 +27,7 @@
   when:
     - voice_backend | default('hermes') == 'hermes'
     - hermes_enable_npu_stt | bool
-    - moltbot_enable_systemd_flm_asr | bool
+    - homelab_enable_systemd_flm_asr | bool
   notify: Reload systemd
 
 - name: Enable FLM ASR server
@@ -39,14 +39,14 @@
   when:
     - voice_backend | default('hermes') == 'hermes'
     - hermes_enable_npu_stt | bool
-    - moltbot_enable_systemd_flm_asr | bool
+    - homelab_enable_systemd_flm_asr | bool
 
 - name: Install timer-worker systemd unit
   ansible.builtin.template:
     src: timer-worker.service.j2
     dest: /etc/systemd/system/timer-worker.service
     mode: "0644"
-  when: moltbot_enable_systemd_timer_worker | bool
+  when: homelab_enable_systemd_timer_worker | bool
   notify: Reload systemd
 
 - name: Enable timer-worker
@@ -55,7 +55,7 @@
     enabled: true
     state: started
     daemon_reload: true
-  when: moltbot_enable_systemd_timer_worker | bool
+  when: homelab_enable_systemd_timer_worker | bool
 
 - name: Install homelab-backup service and timer
   ansible.builtin.template:
@@ -65,7 +65,7 @@
   loop:
     - { src: homelab-backup.service.j2, dest: homelab-backup.service }
     - { src: homelab-backup.timer.j2, dest: homelab-backup.timer }
-  when: moltbot_enable_backup_timer | bool
+  when: homelab_enable_backup_timer | bool
   notify: Reload systemd
 
 - name: Enable homelab-backup timer
@@ -74,4 +74,4 @@
     enabled: true
     state: started
     daemon_reload: true
-  when: moltbot_enable_backup_timer | bool
+  when: homelab_enable_backup_timer | bool

@@ -1,5 +1,5 @@
 {
-  "name": "Moltbot Homelab Voice Hub",
+  "name": "Hermes Homelab Voice Hub",
   "description": "Personal homelab voice assistant and control hub with chat, smart intent routing, homelab system mode switcher, and service dashboard.",
   "permissions": [],
   "capabilities": [

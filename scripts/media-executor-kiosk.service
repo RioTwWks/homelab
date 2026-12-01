@@ -1,4 +1,4 @@
-# systemd user service: Media Executor Kiosk (фоновый сервис для Moltbot — YouTube, VK, Kodi).
+# systemd user service: Media Executor Kiosk (фоновый сервис для Homelab — YouTube, VK, Kodi).
 # Установка:
 #   mkdir -p ~/.config/systemd/user
 #   cp scripts/media-executor-kiosk.service ~/.config/systemd/user/
@@ -9,7 +9,7 @@
 # Логи: journalctl --user -u media-executor-kiosk.service -f
 
 [Unit]
-Description=Media Executor Kiosk (Moltbot media: YouTube, VK, Kodi)
+Description=Media Executor Kiosk (Homelab media: YouTube, VK, Kodi)
 After=graphical-session.target
 PartOf=graphical-session.target
 

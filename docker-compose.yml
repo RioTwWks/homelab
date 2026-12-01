@@ -45,43 +45,18 @@ services:
     restart: unless-stopped
     profiles: ["ha"]
 
-  moltbot-api:
+  system-api:
     build:
-      context: ./moltbot_api
+      context: ./system_api
     environment:
       - TZ=${TZ:-Europe/Moscow}
       - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
       - OLLAMA_MODEL_FAST=${OLLAMA_MODEL_FAST:-qwen3:4b}
       - OLLAMA_MODEL_CHAT=${OLLAMA_MODEL_CHAT:-qwen3:8b}
-      - OLLAMA_TIMEOUT_SECONDS=${OLLAMA_TIMEOUT_SECONDS:-240}
-      - OLLAMA_TEMPERATURE=${OLLAMA_TEMPERATURE:-0.2}
-      - OLLAMA_NUM_PREDICT_FAST=${OLLAMA_NUM_PREDICT_FAST:-160}
-      - OLLAMA_NUM_PREDICT_CHAT=${OLLAMA_NUM_PREDICT_CHAT:-320}
-      - OLLAMA_THINK=${OLLAMA_THINK:-false}
       - REDIS_URL=${REDIS_URL:-redis://redis:6379/0}
-      - QDRANT_URL=${QDRANT_URL:-http://qdrant:6333}
-      - MQTT_URL=${MQTT_URL:-mqtt://mqtt:1883}
-      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY:-}
-      - YANDEX_WEATHER_API_KEY=${YANDEX_WEATHER_API_KEY:-}
-      - NEWS_RSS_SOURCES=${NEWS_RSS_SOURCES:-}
-      - NEWS_CACHE_TTL_SECONDS=${NEWS_CACHE_TTL_SECONDS:-900}
-      - NEWS_ITEM_SUMMARY_CHARS=${NEWS_ITEM_SUMMARY_CHARS:-180}
-      - NEWS_MAX_ITEMS_FACTS=${NEWS_MAX_ITEMS_FACTS:-15}
-      - WEATHER_CACHE_TTL_SECONDS=${WEATHER_CACHE_TTL_SECONDS:-600}
-      - DEFAULT_WEATHER_CITY=${DEFAULT_WEATHER_CITY:-}
-      - DEFAULT_WEATHER_DISTRICT=${DEFAULT_WEATHER_DISTRICT:-}
-      - ALLOW_INTERNET_TOOLS=${ALLOW_INTERNET_TOOLS:-true}
-      - WEB_SEARCH_PROVIDER=${WEB_SEARCH_PROVIDER:-off}
-      - SEARXNG_BASE_URL=${SEARXNG_BASE_URL:-}
-      - WEB_SEARCH_MAX_RESULTS=${WEB_SEARCH_MAX_RESULTS:-6}
-      - WEB_SEARCH_LANGUAGE=${WEB_SEARCH_LANGUAGE:-ru}
-      - WEB_SEARCH_CACHE_TTL_SECONDS=${WEB_SEARCH_CACHE_TTL_SECONDS:-21600}
-      - WEB_SEARCH_TIME_RANGE=${WEB_SEARCH_TIME_RANGE:-}
       - MEDIA_API_BASE_URL=${MEDIA_API_BASE_URL:-http://media-api:8090}
       - HOME_ASSISTANT_URL=${HOME_ASSISTANT_URL:-}
       - HOME_ASSISTANT_TOKEN=${HOME_ASSISTANT_TOKEN:-}
-      - QBITTORRENT_WEB_URL=${QBITTORRENT_WEB_URL:-http://localhost:18084}
-      - STREMIO_WEB_URL=${STREMIO_WEB_URL:-stremio://}
       - HOMELAB_MODE_STATE_PATH=${HOMELAB_MODE_STATE_PATH:-/data/homelab-mode/state.json}
       - HOMELAB_MODE_EXECUTOR_URL=${HOMELAB_MODE_EXECUTOR_URL:-}
     ports:
@@ -108,19 +83,21 @@ services:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
 
-  # Optional: Moltbot UI — простой web-интерфейс (чат + кнопки) к moltbot-api.
-  # Запуск: docker compose --profile ui up -d moltbot-ui
-  # UI: http://localhost:18079 (MOLTBOT_UI_PORT)
-  moltbot-ui:
+  # Optional: Web UI — простой web-интерфейс (чат через Hermes + кнопки режимов).
+  # Запуск: docker compose --profile ui up -d web-ui
+  # UI: http://localhost:18079 (WEB_UI_PORT)
+  web-ui:
     image: nginx:alpine
     restart: unless-stopped
     depends_on:
-      - moltbot-api
+      - system-api
     ports:
-      - "${MOLTBOT_UI_PORT:-18079}:80"
+      - "${WEB_UI_PORT:-18079}:80"
     volumes:
-      - ./moltbot-ui.nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./moltbot_ui:/usr/share/nginx/html:ro
+      - ./web-ui.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web_ui:/usr/share/nginx/html:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     profiles: ["ui"]
 
   # Optional: Nextcloud — файловое хранилище (веб, синхронизация, приложения). Профиль: storage
@@ -343,7 +320,7 @@ services:
     profiles: ["gitlab"]
 
   # Optional: SearxNG for web search. Enable via: docker compose --profile search up -d
-  # Then set WEB_SEARCH_PROVIDER=searxng and SEARXNG_BASE_URL=http://searxng:8080 in .env for moltbot-api
+  # Then set WEB_SEARCH_PROVIDER=searxng and SEARXNG_BASE_URL=http://searxng:8080 for the Hermes web_search tool
   searxng:
     image: searxng/searxng:latest
     hostname: searxng

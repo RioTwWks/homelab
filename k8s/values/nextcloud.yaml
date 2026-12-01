@@ -68,10 +68,10 @@ externalDatabase:
     passwordKey: db-password
 
 # Redis для file locking — как в compose (REDIS_HOST=redis): общий redis ядра
-# (чарт k8s/charts/moltbot, фаза 1). Без пароля, как в compose.
+# (чарт k8s/charts/homelab, фаза 1). Без пароля, как в compose.
 externalRedis:
   enabled: true
-  host: moltbot-redis.moltbot.svc
+  host: homelab-redis.homelab.svc
   port: "6379"
   password: ""
 

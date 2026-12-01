@@ -14,7 +14,7 @@
 ## Связанные файлы вне `.agents/`
 
 - `AGENTS.md` — главная инструкция для агентов (карта репо, команды, pitfalls)
-- `moltbot_api/AGENTS.md`, `media_api/AGENTS.md`, `moltbot_app/AGENTS.md` — локальные заметки по пакетам
+- `system_api/AGENTS.md`, `media_api/AGENTS.md`, `homelab_app/AGENTS.md` — локальные заметки по пакетам
 
 ## Как добавлять правила
 

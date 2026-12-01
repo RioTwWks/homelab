@@ -3,14 +3,14 @@ description: Homelab monorepo core conventions — architecture, secrets, minima
 alwaysApply: true
 ---
 
-# Homelab / Moltbot — базовые правила
+# Homelab / Hermes — базовые правила
 
-Репозиторий: голосовой homelab (moltbot-api + media-api + UI + Docker + host scripts).
+Репозиторий: голосовой homelab (system-api + media-api + UI + Docker + host scripts).
 
 ## Архитектура
 
 - **Ollama, Whisper, TTS, media executor** — на **хосте**, не в Docker.
-- **moltbot-api** (18080) и **media-api** (8090) — в Docker.
+- **system-api** (18080) и **media-api** (8090) — в Docker.
 - Опциональные сервисы включаются **профилями** compose: `ha`, `ui`, `storage`, `photos`, `torrents`, `gitlab`, `search`.
 
 ## Обязательно помнить
@@ -24,7 +24,7 @@ alwaysApply: true
 ## Перед коммитом
 
 - Python: `python -m pytest tests/ -v` в изменённом API-пакете.
-- Flutter: `flutter analyze && flutter test` при изменениях в `moltbot_app/`.
+- Flutter: `flutter analyze && flutter test` при изменениях в `homelab_app/`.
 - Compose: `docker compose -f docker-compose.yml config --quiet` при изменении YAML.
 
 Полная карта репо: `AGENTS.md`.

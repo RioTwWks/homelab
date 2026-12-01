@@ -1,6 +1,6 @@
 # Управление умным домом (Home Assistant)
 
-Moltbot по голосовым командам вызывает Home Assistant API: свет, выключатели, климат (температура). Сначала обрабатываются медиа-команды, затем — команды умного дома.
+Hermes по голосовым командам вызывает Home Assistant API: свет, выключатели, климат (температура). Сначала обрабатываются медиа-команды, затем — команды умного дома.
 
 ## Настройка
 
@@ -12,18 +12,18 @@ Moltbot по голосовым командам вызывает Home Assistant
 
 2. **Создать Long-Lived Access Token** в Home Assistant:
    - Зайти в веб-интерфейс HA → профиль (иконка внизу слева) → внизу страницы блок «Токены».
-   - «Создать токен», ввести имя (например `moltbot`), скопировать токен.
+   - «Создать токен», ввести имя (например `homelab`), скопировать токен.
 
 3. **Прописать в `.env`** (в корне репо):
    ```env
    HOME_ASSISTANT_URL=http://host.docker.internal:8123
    HOME_ASSISTANT_TOKEN=ваш_долгоживущий_токен
    ```
-   Если HA и moltbot-api в одном Docker Compose, укажите `http://homeassistant:8123`. Если moltbot-api в Docker, а HA на хосте — `http://host.docker.internal:8123`.
+   Если HA и system-api в одном Docker Compose, укажите `http://homeassistant:8123`. Если system-api в Docker, а HA на хосте — `http://host.docker.internal:8123`.
 
-4. Перезапустить **moltbot-api**:
+4. Перезапустить **system-api**:
    ```bash
-   docker compose up -d moltbot-api
+   docker compose up -d system-api
    ```
 
 ## Какие команды распознаются
@@ -41,7 +41,7 @@ Moltbot по голосовым командам вызывает Home Assistant
 
 ## Подключение устройств в HA
 
-Интеграции Zigbee/Matter/MQTT/Wi‑Fi настраиваются в самом Home Assistant (Настройки → Устройства и службы). После появления устройств они получают `entity_id` (например `light.living_room`, `climate.thermostat`). Moltbot использует тот же API: получает список состояний, фильтрует по домену и по ключевым словам комнаты в названии/entity_id, вызывает сервис.
+Интеграции Zigbee/Matter/MQTT/Wi‑Fi настраиваются в самом Home Assistant (Настройки → Устройства и службы). После появления устройств они получают `entity_id` (например `light.living_room`, `climate.thermostat`). Hermes использует тот же API: получает список состояний, фильтрует по домену и по ключевым словам комнаты в названии/entity_id, вызывает сервис.
 
 ## Проверка
 

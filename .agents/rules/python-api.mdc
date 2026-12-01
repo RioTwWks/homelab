@@ -1,10 +1,10 @@
 ---
-description: FastAPI conventions for moltbot_api and media_api — routes, tools, testing
-globs: moltbot_api/**/*.py,media_api/**/*.py,moltbot_api/requirements*.txt,media_api/requirements*.txt
+description: FastAPI conventions for system_api and media_api — routes, tools, testing
+globs: system_api/**/*.py,media_api/**/*.py,system_api/requirements*.txt,media_api/requirements*.txt
 alwaysApply: false
 ---
 
-# Python API (moltbot_api, media_api)
+# Python API (system_api, media_api)
 
 ## Стек
 
@@ -12,7 +12,7 @@ alwaysApply: false
 - Type hints обязательны: `def fn(x: str) -> dict[str, Any]:`
 - Логирование: `logging.getLogger(__name__)`, не `print()`
 
-## moltbot_api
+## system_api
 
 ```
 app/
@@ -44,7 +44,7 @@ media_control → home_assistant → tools (news/weather/version/timer) → web 
 ## Тесты
 
 ```bash
-cd moltbot_api  # или media_api
+cd system_api  # или media_api
 pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest tests/ -v
 ```

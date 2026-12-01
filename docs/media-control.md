@@ -1,11 +1,11 @@
 # Media Control API
 
-Единая точка для голосового управления медиа: браузер (kiosk), Kodi, ТВ, музыка. Moltbot при командах типа «включи ютуб», «пауза» вызывает media-api; media-api при настроенном **executor** пересылает команду на хост.
+Единая точка для голосового управления медиа: браузер (kiosk), Kodi, ТВ, музыка. Hermes при командах типа «включи ютуб», «пауза» вызывает media-api; media-api при настроенном **executor** пересылает команду на хост.
 
 ## Схема
 
 ```
-Голос → Moltbot (intent=command) → media-api (POST /v1/command)
+Голос → Hermes (intent=command) → media-api (POST /v1/command)
                                         ↓
                         MEDIA_EXECUTOR_URL (опционально)
                                         ↓
@@ -41,7 +41,7 @@
 - **media-api**
   - `MEDIA_EXECUTOR_URL` — URL сервиса на хосте, которому пересылать команды. Пример: `http://host.docker.internal:8091`. Если не задан, команды только сохраняются (ответ 200, executor не вызывается).
 
-- **moltbot-api**
+- **system-api**
   - `MEDIA_API_BASE_URL` — URL media-api. В docker compose: `http://media-api:8090`.
 
 ## Executor на хосте
@@ -112,9 +112,9 @@ systemctl --user start media-executor-kiosk.service
 
 После этого перезапустите контейнеры (`docker compose up -d`), чтобы media-api подхватил `MEDIA_EXECUTOR_URL`. Если браузер не открывается — проверьте, что executor запущен на хосте и что переменная задана в .env и перезапущен media-api.
 
-## Голосовые фразы (moltbot → media)
+## Голосовые фразы (homelab → media)
 
-Маппинг в `moltbot_api/app/tools/media_control.py`. Сейчас распознаются, в частности:
+Маппинг в `system_api/app/tools/media_control.py`. Сейчас распознаются, в частности:
 
 - **Открыть:** ютуб, вк видео, твитч, телеграм, вк музыка, спотифай
 - **Управление:** пауза, играй, следующий/предыдущий трек, громче, тише, полный экран

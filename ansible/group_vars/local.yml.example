@@ -2,15 +2,15 @@
 # Copy to local.yml via: make configure
 # Or: cp ansible/group_vars/local.yml.example ansible/group_vars/local.yml
 
-moltbot_preset: minimal
+homelab_preset: minimal
 # Or explicit list (overrides preset):
-# moltbot_profiles: [ui, search]
+# homelab_profiles: [ui, search]
 
-moltbot_enable_voice: false
-moltbot_enable_ollama: true
-moltbot_enable_systemd_whisper: false
-moltbot_enable_systemd_timer_worker: false
-moltbot_enable_backup_timer: false
+homelab_enable_voice: false
+homelab_enable_ollama: true
+homelab_enable_systemd_whisper: false
+homelab_enable_systemd_timer_worker: false
+homelab_enable_backup_timer: false
 
 tz: Europe/Moscow
 default_weather_city: Москва
@@ -46,5 +46,5 @@ backup_retention_days: 14
 # remote_access_cloudflare_tunnel_id: 00000000-0000-0000-0000-000000000000
 # remote_access_cloudflare_credentials_path: /etc/cloudflared/00000000-0000-0000-0000-000000000000.json
 # remote_access_cloudflare_ingress:
-#   - hostname: moltbot.example.com
+#   - hostname: homelab.example.com
 #     service: http://localhost:18079

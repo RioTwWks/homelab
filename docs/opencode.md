@@ -1,6 +1,6 @@
 # OpenCode — кодинг-ассистент рядом с homelab
 
-[OpenCode](https://opencode.ai/docs) — open-source агент для терминала (TUI), который читает репозиторий, правит файлы и запускает команды. В стеке homelab он дополняет **Hermes / moltbot-api**: голос и бытовые сценарии остаются в ассистенте, а разработка и рефакторинг — в OpenCode с локальной моделью через **Ollama на хосте** (порт `11434`, как в [architecture.md](./architecture.md)).
+[OpenCode](https://opencode.ai/docs) — open-source агент для терминала (TUI), который читает репозиторий, правит файлы и запускает команды. В стеке homelab он дополняет **Hermes / system-api**: голос и бытовые сценарии остаются в ассистенте, а разработка и рефакторинг — в OpenCode с локальной моделью через **Ollama на хосте** (порт `11434`, как в [architecture.md](./architecture.md)).
 
 Фаза плана: [homelab redesign — фаза 5](../.agents/plans/homelab_redesign_plan.md).
 
@@ -174,7 +174,7 @@ opencode debug config
 
 ## Соседство с homelab
 
-- **Ollama один на хосте** — и moltbot-api (`host.docker.internal:11434`), и OpenCode (`localhost:11434`) используют один сервер; следите за VRAM при параллельной нагрузке.
+- **Ollama один на хосте** — и system-api (`host.docker.internal:11434`), и OpenCode (`localhost:11434`) используют один сервер; следите за VRAM при параллельной нагрузке.
 - **Режим AI / Gaming** (фаза 9 плана): в gaming mode LLM часто останавливают — перед сессией OpenCode проверьте, что нужная модель загружена: `ollama ps`.
 - Документация по установке стека: [install.md](./install.md). Резервные копии: [backup.md](./backup.md) — при бэкапе homelab имеет смысл архивировать и `~/.config/opencode/`.
 

@@ -18,7 +18,7 @@ make configure      # wizard → ansible/group_vars/local.yml
 make install        # deps + docker compose + health check
 ```
 
-Пресеты без wizard (переопределяют `moltbot_preset`):
+Пресеты без wizard (переопределяют `homelab_preset`):
 
 ```bash
 make install-minimal   # ui
@@ -41,7 +41,7 @@ ansible/
   roles/
     common/                       # apt, Docker
     ollama/                       # Ollama + модели
-    moltbot_compose/              # .env + docker compose
+    homelab_compose/              # .env + docker compose
     voice/                        # whisper.cpp, TTS, voice_mvp.env
     systemd/                      # whisper-server, backup timer
 scripts/configure-wizard.sh       # интерактивный выбор
@@ -65,7 +65,7 @@ scripts/configure-wizard.sh       # интерактивный выбор
 
 ## Профили Docker Compose
 
-Задаются через `moltbot_preset` или явный список `moltbot_profiles` в `local.yml`:
+Задаются через `homelab_preset` или явный список `homelab_profiles` в `local.yml`:
 
 | Preset | Профили |
 |--------|---------|
@@ -78,7 +78,7 @@ scripts/configure-wizard.sh       # интерактивный выбор
 Пример явного списка:
 
 ```yaml
-moltbot_profiles:
+homelab_profiles:
   - ui
   - ha
   - search

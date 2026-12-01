@@ -1,6 +1,6 @@
-# Moltbot voice hub (MVP)
+# Hermes voice hub (MVP)
 
-Домашний голосовой хаб на Linux: локальный ассистент (Moltbot + Ollama), умный дом, медиа на HDMI (Kodi, Stremio, браузер) и серверные сервисы в Docker. Целевая платформа — mini PC **AMD Ryzen AI 9 HX 370**, **Radeon 890M**, **32 GB RAM**, **Ubuntu 26.04 LTS Desktop**.
+Домашний голосовой хаб на Linux: локальный ассистент (Hermes + Ollama), умный дом, медиа на HDMI (Kodi, Stremio, браузер) и серверные сервисы в Docker. Целевая платформа — mini PC **AMD Ryzen AI 9 HX 370**, **Radeon 890M**, **32 GB RAM**, **Ubuntu 26.04 LTS Desktop**.
 
 Подробнее:
 
@@ -9,7 +9,7 @@
 
 **Разделение по слоям:**
 
-- **Docker:** `moltbot-api` (оркестратор), Redis, Qdrant, MQTT, `media-api`, `moltbot-ui`; опционально Home Assistant, Nextcloud, Immich, GitLab, qBittorrent, SearxNG (профили в `docker-compose.yml`)
+- **Docker:** `system-api` (оркестратор), Redis, Qdrant, MQTT, `media-api`, `web-ui`; опционально Home Assistant, Nextcloud, Immich, GitLab, qBittorrent, SearxNG (профили в `docker-compose.yml`)
 - **Host (вне Docker):** Ollama (`qwen3:4b` / `qwen3:8b`), Whisper STT, TTS, wake word, media executor, Kodi/Stremio/браузер на HDMI
 
 ## Быстрый старт
@@ -126,7 +126,7 @@ docker compose --profile ha up -d
 
 UI по умолчанию будет на `http://localhost:8123`.
 
-**Голосовое управление:** если заданы `HOME_ASSISTANT_URL` и `HOME_ASSISTANT_TOKEN` в `.env`, Moltbot по командам «включи свет», «выключи свет в гостиной», «температура 22» вызывает API HA (REST). Токен создаётся в HA: Профиль → внизу «Токены» → Long-Lived Access Token. Подробнее: `docs/home-assistant.md`.
+**Голосовое управление:** если заданы `HOME_ASSISTANT_URL` и `HOME_ASSISTANT_TOKEN` в `.env`, Hermes по командам «включи свет», «выключи свет в гостиной», «температура 22» вызывает API HA (REST). Токен создаётся в HA: Профиль → внизу «Токены» → Long-Lived Access Token. Подробнее: `docs/home-assistant.md`.
 
 ## Файловое хранилище (Nextcloud)
 
@@ -165,7 +165,7 @@ Grafana и Prometheus — профиль **`monitoring`** (не `gitlab`): `dock
 ## Media Control (голосовое управление медиа)
 
 - **media-api** принимает команды (открыть URL, пауза, громкость и т.д.) и при настройке пересылает их на хост (executor).
-- Голос: «включи ютуб», «пауза», «вк видео» и др. — см. `docs/media-control.md` и маппинг в `moltbot_api/app/tools/media_control.py`.
+- Голос: «включи ютуб», «пауза», «вк видео» и др. — см. `docs/media-control.md` и маппинг в `system_api/app/tools/media_control.py`.
 - **Чтобы браузер открывался:** (1) в `.env` задать `MEDIA_EXECUTOR_URL=http://host.docker.internal:8091`, (2) на хосте запустить `python scripts/media_executor_example.py`, (3) перезапустить контейнеры.
 
 ## Следующие шаги

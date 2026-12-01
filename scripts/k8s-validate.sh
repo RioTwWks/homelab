@@ -23,7 +23,7 @@ for chart in "${charts[@]}"; do
   echo "== helm lint: $name"
   helm lint "$chart"
   echo "== helm template | kubeconform: $name"
-  helm template "$name" "$chart" --namespace moltbot | kubeconform -strict -summary
+  helm template "$name" "$chart" --namespace homelab | kubeconform -strict -summary
 done
 
 manifests=("$ROOT"/k8s/namespaces/*.yaml)
