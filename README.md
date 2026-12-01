@@ -9,8 +9,8 @@
 
 **Разделение по слоям:**
 
-- **Docker:** `system-api` (оркестратор), Redis, Qdrant, MQTT, `media-api`, `web-ui`; опционально Home Assistant, Nextcloud, Immich, GitLab, qBittorrent, SearxNG (профили в `docker-compose.yml`)
-- **Host (вне Docker):** Ollama (`qwen3:4b` / `qwen3:8b`), Whisper STT, TTS, wake word, media executor, Kodi/Stremio/браузер на HDMI
+- **Host (вне Docker/K8s):** Hermes (оркестратор, OpenAI API `:8642`), Ollama (`qwen3:4b` / `qwen3:8b`), Whisper STT, TTS, wake word, media executor, Kodi/Stremio/браузер на HDMI
+- **Контейнеры:** `system-api` (режимы/статусы), Redis, Qdrant, MQTT, `media-api`, `web-ui`; опционально Home Assistant, Nextcloud, Immich, GitLab, qBittorrent, SearxNG. Управление — Docker Compose (`docker-compose.yml`, legacy) с миграцией на K3s + Helm (`k8s/`, план `docs/k8s-helm-plan.md`)
 
 ## Быстрый старт
 
@@ -41,80 +41,18 @@ docker compose up -d --build
 curl -s http://localhost:18080/healthz | jq
 ```
 
-4) Тест «обычный диалог» (через ваш Ollama):
+4) Проверка чата/голоса — через Hermes (оркестратор на хосте):
 
 ```bash
-curl -s http://localhost:18080/v1/chat \
-  -H 'content-type: application/json' \
-  -d '{"text":"Привет! Скажи коротко, что ты умеешь?","session_id":"demo"}' | jq
+hermes run "Привет! Скажи коротко, что ты умеешь?"
 ```
 
-5) Тест «новости России» (RSS источники по умолчанию):
+Либо откройте web-ui: http://localhost:18079 — чат проксируется на Hermes (`:8642`).
 
-```bash
-curl -s http://localhost:18080/v1/chat \
-  -H 'content-type: application/json' \
-  -d '{"text":"Какие последние новости в России? 5 пунктов.","session_id":"demo"}' | jq
-```
-
-6) Тест «погода»:
-
-- без ключей будет использован бесплатный fallback (Open‑Meteo + геокодер)
-- с ключом `OPENWEATHER_API_KEY` — OpenWeatherMap
-- с ключом `YANDEX_WEATHER_API_KEY` — Yandex Weather (если ключ рабочий)
-
-```bash
-curl -s http://localhost:18080/v1/chat \
-  -H 'content-type: application/json' \
-  -d '{"text":"Какая погода сейчас в Москве?","session_id":"demo"}' | jq
-```
-
-### Настройки локации для погоды (город + район)
-
-Можно задать дефолтную локацию на сессию (будет использоваться, если в запросе нет города):
-
-```bash
-curl -s http://localhost:18080/v1/settings/weather \
-  -H 'content-type: application/json' \
-  -d '{"session_id":"demo","city":"Москва","district":"Таганский район"}' | jq
-```
-
-Также можно задать **глобальные дефолты** в `.env` (используются, если не настроена сессия):
-
-- `DEFAULT_WEATHER_CITY`
-- `DEFAULT_WEATHER_DISTRICT`
-
-Проверить настройки:
-
-```bash
-curl -s "http://localhost:18080/v1/settings/weather?session_id=demo" | jq
-```
-
-### Погода по времени
-
-- Через час:
-
-```bash
-curl -s http://localhost:18080/v1/chat \
-  -H 'content-type: application/json' \
-  -d '{"text":"Какая погода через час?","session_id":"demo"}' | jq
-```
-
-- Завтра:
-
-```bash
-curl -s http://localhost:18080/v1/chat \
-  -H 'content-type: application/json' \
-  -d '{"text":"Какая погода завтра в Москве?","session_id":"demo"}' | jq
-```
-
-- На неделю:
-
-```bash
-curl -s http://localhost:18080/v1/chat \
-  -H 'content-type: application/json' \
-  -d '{"text":"Погода на неделю в Новосибирске","session_id":"demo"}' | jq
-```
+Погода, новости, таймеры, медиа, умный дом — это skills/tools Hermes
+(`hermes/skills`, `hermes/homelab_tools/`), вызываются теми же фразами в чате/голосе.
+Подробнее: [docs/hermes-phase1-runbook.md](docs/hermes-phase1-runbook.md),
+[docs/architecture.md](docs/architecture.md).
 
 ## Home Assistant (опционально)
 

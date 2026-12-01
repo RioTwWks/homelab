@@ -46,9 +46,7 @@ Hermes по голосовым командам вызывает Home Assistant 
 ## Проверка
 
 ```bash
-curl -s http://localhost:18080/v1/chat \
-  -H 'content-type: application/json' \
-  -d '{"text":"включи свет в гостиной","session_id":"test"}' | jq -r .reply_text
+hermes run "включи свет в гостиной"
 ```
 
 Ожидаемый ответ при успехе: «Включила.» При отсутствии устройства с «гостиная» в названии — сообщение об ошибке.
