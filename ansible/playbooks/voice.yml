@@ -1,5 +1,5 @@
 ---
-- name: Homelab homelab — voice stack only
+- name: Homelab — voice stack only
   hosts: homelab
   gather_facts: true
 
@@ -21,6 +21,5 @@
     - role: systemd
       tags: [systemd]
       vars:
-        homelab_enable_systemd_whisper: false
         hermes_enable_npu_stt: "{{ hermes_enable_npu_stt | default(false) }}"
         homelab_enable_systemd_flm_asr: "{{ homelab_enable_systemd_flm_asr | default(false) }}"

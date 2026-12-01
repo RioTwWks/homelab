@@ -1,0 +1,33 @@
+---
+# Host TTS venv for the timer worker (speaks expired-timer notifications).
+# Previously bundled into the legacy voice role; kept here for timers only.
+
+- name: Create Silero venv
+  ansible.builtin.command:
+    cmd: "python3 -m venv {{ silero_venv }}"
+    creates: "{{ silero_venv }}/bin/python"
+
+- name: Install Silero + redis dependencies
+  ansible.builtin.pip:
+    name:
+      - redis
+      - torch
+      - torchaudio
+      - omegaconf
+    virtualenv: "{{ silero_venv }}"
+    state: present
+
+- name: Create Piper venv
+  ansible.builtin.command:
+    cmd: "python3 -m venv {{ piper_venv }}"
+    creates: "{{ piper_venv }}/bin/python"
+  when: tts_engine == 'piper'
+
+- name: Install Piper TTS
+  ansible.builtin.pip:
+    name:
+      - piper-tts
+      - pathvalidate
+    virtualenv: "{{ piper_venv }}"
+    state: present
+  when: tts_engine == 'piper'

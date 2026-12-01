@@ -64,7 +64,7 @@ Docker: system-api:18080, media-api:8090, redis, qdrant, mqtt, web-ui:18079 + op
 | 8091 | media executor (host) |
 | 8092 | homelab mode executor (host) |
 | 8098 | speaker-personality-middleware (profile `voice`) |
-| 8099 | speaker-recognition (profile `voice`; не совмещать с legacy whisper-server на том же порту) |
+| 8099 | speaker-recognition (profile `voice`) |
 | 11434 | Ollama (host) |
 | 8123 | Home Assistant (profile `ha`) |
 

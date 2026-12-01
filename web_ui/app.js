@@ -406,7 +406,6 @@ const HERMES_MAX_HISTORY = 40;
 function hermesConfig() {
   return {
     model: localStorage.getItem("hermes_model") || "hermes-agent",
-    apiKey: localStorage.getItem("hermes_api_key") || "",
   };
 }
 
@@ -426,9 +425,9 @@ async function send(text) {
     .slice(-HERMES_MAX_HISTORY)
     .map(m => ({ role: m.role, content: m.text }));
 
-  const { model, apiKey } = hermesConfig();
+  // Ключ API Hermes инжектится на стороне nginx — здесь его не шлём.
+  const { model } = hermesConfig();
   const headers = { "content-type": "application/json" };
-  if (apiKey) headers["Authorization"] = "Bearer " + apiKey;
 
   const payload = { model, messages, stream: true };
 

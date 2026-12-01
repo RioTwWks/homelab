@@ -5,7 +5,7 @@ from typing import Any, Callable
 def build_parser(desc: str) -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=desc)
     p.add_argument("--text", "-t", required=True)
-    p.add_argument("--session-id", "-s", default="hermes")
+    p.add_argument("--session-id", "-s", default="home")
     p.add_argument("--json", action="store_true")
     return p
 

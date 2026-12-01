@@ -17,8 +17,6 @@ hermes run "Привет, что ты умеешь?"
 
 Russian wake **«Привет, Хермес»:** second profile with `wake_word.provider: sherpa`, `phrase: "привет хермес"` ([wake-word.md](./wake-word.md)).
 
-Legacy rollback: `voice_backend: legacy`, enable `whisper-server.service`.
-
 ## Phase 4 — `flm validate` and NPU STT
 
 ```bash

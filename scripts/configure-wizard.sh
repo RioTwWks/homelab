@@ -28,7 +28,7 @@ yn() {
   [[ "$reply" =~ ^[Yy] ]]
 }
 
-echo "=== Homelab homelab — configuration wizard ==="
+echo "=== Homelab — configuration wizard ==="
 echo "Output: ${OUT}"
 echo
 
@@ -39,7 +39,6 @@ prompt DISTRICT "Default weather district" ""
 
 ENABLE_VOICE=false
 ENABLE_OLLAMA=true
-ENABLE_WHISPER_SVC=false
 ENABLE_TIMER=false
 ENABLE_BACKUP=false
 WEB_SEARCH="off"
@@ -47,13 +46,11 @@ WEB_SEARCH="off"
 case "${PRESET}" in
   voice)
     ENABLE_VOICE=true
-    ENABLE_WHISPER_SVC=false
     ENABLE_HERMES_NPU=false
     WEB_SEARCH="searxng"
     ;;
   full)
     ENABLE_VOICE=true
-    ENABLE_WHISPER_SVC=false
     ENABLE_HERMES_NPU=false
     ENABLE_TIMER=true
     ENABLE_BACKUP=true
@@ -67,15 +64,8 @@ ENABLE_HERMES_NPU="${ENABLE_HERMES_NPU:-false}"
 if yn "Install voice stack (Hermes wake/STT/TTS)?" "$([ "$ENABLE_VOICE" = true ] && echo y || echo n)"; then
   ENABLE_VOICE=true
 fi
-if yn "Use legacy whisper.cpp voice MVP instead of Hermes?" "n"; then
-  VOICE_BACKEND="legacy"
-  if yn "Enable whisper-server systemd (legacy)?" "$([ "$ENABLE_WHISPER_SVC" = true ] && echo y || echo n)"; then
-    ENABLE_WHISPER_SVC=true
-  fi
-else
-  if yn "Enable FastFlowLM NPU STT (flm-asr)?" "$([ "$ENABLE_HERMES_NPU" = true ] && echo y || echo n)"; then
-    ENABLE_HERMES_NPU=true
-  fi
+if yn "Enable FastFlowLM NPU STT (flm-asr)?" "$([ "$ENABLE_HERMES_NPU" = true ] && echo y || echo n)"; then
+  ENABLE_HERMES_NPU=true
 fi
 if yn "Install Ollama and pull models?" "y"; then
   ENABLE_OLLAMA=true
@@ -86,8 +76,7 @@ if yn "Enable daily backup timer?" "$([ "$ENABLE_BACKUP" = true ] && echo y || e
   ENABLE_BACKUP=true
 fi
 
-prompt WHISPER_MODEL "Whisper model (small | medium | large-v3)" "medium"
-prompt TTS "TTS engine (piper | silero)" "piper"
+prompt TTS "TTS engine (silero | piper)" "silero"
 prompt BACKUP_DIR "Backup directory" "/backup/homelab"
 
 HA_URL=""
@@ -117,7 +106,6 @@ voice_backend: ${VOICE_BACKEND}
 hermes_enable_npu_stt: ${ENABLE_HERMES_NPU}
 homelab_enable_systemd_flm_asr: ${ENABLE_HERMES_NPU}
 homelab_enable_ollama: ${ENABLE_OLLAMA}
-homelab_enable_systemd_whisper: ${ENABLE_WHISPER_SVC}
 homelab_enable_systemd_timer_worker: ${ENABLE_TIMER}
 homelab_enable_backup_timer: ${ENABLE_BACKUP}
 
@@ -134,7 +122,6 @@ home_assistant_token: "${HA_TOKEN}"
 
 nextcloud_admin_password: "${NC_PASS}"
 
-whisper_model_name: ${WHISPER_MODEL}
 tts_engine: ${TTS}
 voice_user: "{{ ansible_env.USER }}"
 

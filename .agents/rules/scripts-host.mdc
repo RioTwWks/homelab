@@ -8,17 +8,12 @@ alwaysApply: false
 
 Скрипты работают **вне Docker** на Linux-хосте с доступом к микрофону, ALSA, браузеру.
 
-## Голосовой pipeline
+## Голос
 
-| Файл | Роль |
-|------|------|
-| `voice_mvp.sh` | Push-to-talk: mic → Whisper → system-api → TTS |
-| `voice_mvp.env.example` | Шаблон конфига (копировать в `voice_mvp.env`, gitignored) |
-| `whisper_server_run.sh` | Pre-warmed whisper-server :8099 |
-| `silero_tts.py` | Silero TTS helper |
-| `wakeword_openwakeword.py` | Wake word → запуск voice_mvp |
+Голос целиком в Hermes (wake/STT/TTS) — host-скриптов голосового контура больше нет.
+`silero_tts.py` остаётся как fallback TTS для таймеров.
 
-Документация: `docs/voice-mvp.md`, `docs/wake-word.md`
+Документация: `docs/hermes-voice-npu.md`, `docs/wake-word.md`, `docs/hermes-speaker-personalization.md`
 
 ## Media executor
 

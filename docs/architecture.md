@@ -59,13 +59,12 @@
 
 | На хосте (вне Docker) | В Docker |
 |----------------------|----------|
-| Hermes (агент + OpenAI API `:8642`) | `system-api` — режимы/статусы, health-пробы |
+| Hermes (агент: wake/STT/TTS + OpenAI API `:8642`) | `system-api` — режимы/статусы, health-пробы |
 | Ollama (`qwen3:4b`, `qwen3:8b`) | Redis, Qdrant, MQTT |
-| Whisper STT (`whisper-server`, systemd) | `media-api` |
-| TTS (Silero / Piper) | |
-| Wake word (Porcupine / OpenWakeWord) | Home Assistant (профиль `ha`) |
-| Media executor (браузер, Kodi, MPRIS) | Nextcloud, Immich, GitLab, SearxNG, qBittorrent (профили) |
-| Kodi, Stremio, Chromium на HDMI | `web-ui` |
+| Media executor (браузер, Kodi, MPRIS) | `media-api` |
+| Kodi, Stremio, Chromium на HDMI | Home Assistant (профиль `ha`) |
+| | Nextcloud, Immich, GitLab, SearxNG, qBittorrent (профили) |
+| | `web-ui` |
 
 Ollama **не** заворачивают в Docker на desktop/Linux: на iGPU с shared RAM выигрывает нативный доступ к CPU и памяти.
 
@@ -93,11 +92,9 @@ flowchart LR
   API --> UI[web-ui / TV]
 ```
 
-1. **Wake word** (опционально) или push-to-talk — см. [voice-mvp.md](./voice-mvp.md), [wake-word.md](./wake-word.md).
-2. **STT** — `whisper-server` на хосте, модель держится в памяти (systemd).
-3. **Hermes** — агент-оркестратор: intent routing, вызов tools (погода/новости/медиа/HA/таймеры), диалог через Ollama (`qwen3:4b`/`qwen3:8b`).
-4. **Актуальные данные** — погода, новости, web-search подставляются как fact context перед генерацией; см. [web-search.md](./web-search.md), переменные в `.env`.
-5. **TTS** — Silero/Piper на хосте, вывод в колонки или HDMI.
+1. **Wake word / STT / TTS** — встроено в Hermes ([hermes-voice-npu.md](./hermes-voice-npu.md), [wake-word.md](./wake-word.md)).
+2. **Hermes** — агент-оркестратор: intent routing, вызов tools (погода/новости/медиа/HA/таймеры), диалог через Ollama (`qwen3:4b`/`qwen3:8b`).
+3. **Актуальные данные** — погода, новости, web-search подставляются как fact context перед генерацией; см. [web-search.md](./web-search.md), переменные в `.env`.
 6. **Медиа** — голос → `media-api` → executor открывает URL в браузере или управляет Kodi/Stremio; см. [media-control.md](./media-control.md), [torrents.md](./torrents.md).
 
 ## Порядок загрузки
@@ -112,7 +109,7 @@ BIOS → Ubuntu → systemd → docker.service → docker compose up
 
 Пользователь может позже открыть Steam, Kodi или браузер — homelab уже работает.
 
-Рекомендуется включить автозапуск compose (unit или `@reboot` в cron) и host-сервисов (`whisper-server`, `timer-worker` и т.д.) — см. `scripts/systemd/`.
+Рекомендуется включить автозапуск compose (unit или `@reboot` в cron) и host-сервисов (`timer-worker`, `homelab-mode-executor` и т.д.) — см. `scripts/systemd/`.
 
 ## Режимы использования ресурсов
 
@@ -130,7 +127,7 @@ BIOS → Ubuntu → systemd → docker.service → docker compose up
 
 - `docker update --memory` для тяжёлых профилей (`gitlab`, `photos`) перед игрой.
 - `OLLAMA_MODEL_FAST` / `OLLAMA_MODEL_CHAT` в `.env` — роутинг 4B vs 8B.
-- `systemctl stop whisper-server` при нехватке RAM (голос временно через push-to-talk в UI).
+- `ollama stop` / выгрузить модель при нехватке RAM в Gaming/Media режиме.
 - Не резервировать половину RAM под LLM статически — держать модели загруженными только когда нужны.
 
 ## Почему не Proxmox и не VM для LLM

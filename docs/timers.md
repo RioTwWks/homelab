@@ -77,7 +77,7 @@
 **A) Отдельный Python-скрипт** (`scripts/timer_worker.py`):
 ```python
 # Проверяет Redis каждые 10 секунд
-# При срабатывании вызывает TTS через voice_mvp.sh или напрямую Silero/Piper
+# При срабатывании вызывает TTS напрямую Silero/Piper (см. scripts/timer_worker.env.example)
 ```
 
 **B) Systemd timer** (`scripts/systemd/timer-worker.service` + `.timer`):

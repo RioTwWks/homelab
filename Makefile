@@ -1,4 +1,4 @@
-# Homelab homelab — Makefile + Ansible installer
+# Homelab — Makefile + Ansible installer
 #
 # Quick start:
 #   make configure    # interactive wizard → ansible/group_vars/local.yml
@@ -54,15 +54,15 @@ install-minimal: ## Preset: core stack + web UI
 	@$(MAKE) deploy EXTRA_VARS="-e homelab_preset=minimal"
 
 install-voice: ## Preset: minimal + search + Hermes voice (optional NPU STT systemd)
-	@$(MAKE) deploy EXTRA_VARS="-e homelab_preset=voice -e homelab_enable_voice=true -e voice_backend=hermes -e homelab_enable_systemd_whisper=false"
+	@$(MAKE) deploy EXTRA_VARS="-e homelab_preset=voice -e homelab_enable_voice=true -e voice_backend=hermes"
 
 install-voice-npu: ## Hermes voice + FastFlowLM NPU STT (flm-asr systemd)
-	@$(MAKE) deploy EXTRA_VARS="-e homelab_preset=voice -e homelab_enable_voice=true -e voice_backend=hermes -e hermes_enable_npu_stt=true -e homelab_enable_systemd_flm_asr=true -e homelab_enable_systemd_whisper=false"
+	@$(MAKE) deploy EXTRA_VARS="-e homelab_preset=voice -e homelab_enable_voice=true -e voice_backend=hermes -e hermes_enable_npu_stt=true -e homelab_enable_systemd_flm_asr=true"
 
 install-full: ## Preset: all compose profiles + backup timer
-	@$(MAKE) deploy EXTRA_VARS="-e homelab_preset=full -e homelab_enable_voice=true -e voice_backend=hermes -e homelab_enable_systemd_whisper=false -e homelab_enable_backup_timer=true"
+	@$(MAKE) deploy EXTRA_VARS="-e homelab_preset=full -e homelab_enable_voice=true -e voice_backend=hermes -e homelab_enable_backup_timer=true"
 
-voice: ansible-deps ## Voice stack only (whisper, TTS, voice_mvp.env)
+voice: ansible-deps ## Hermes voice stack only
 	@test -f $(LOCAL_VARS) || { echo "Run 'make configure' first"; exit 1; }
 	$(ANSIBLE) $(PLAYBOOK_VOICE) $(ANSIBLE_ARGS)
 

@@ -1,5 +1,5 @@
 ---
-- name: Homelab homelab — full site deploy
+- name: Homelab — full site deploy
   hosts: homelab
   gather_facts: true
 

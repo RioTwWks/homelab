@@ -142,7 +142,7 @@ bash scripts/install-hermes-personalities.sh
 |------|---------|-----------|
 | Ложный child при шуме | Ребёнку доступны не те ответы | Порог 0.7, default `adult`, короткие ответы в child SOUL |
 | Путаница близких голосов | Неверный профиль | Больше train-сэмплов, разные имена в map |
-| Конфликт порта 8099 | Legacy whisper-server на хосте | Не запускать whisper-server на 8099 вместе с compose `speaker-recognition` |
+| Конфликт порта 8099 | Другой сервис на хосте | Не занимать 8099 вместе с compose `speaker-recognition` |
 | Утечка embeddings | Идентификация по голосу | Volume только на хосте, бэкапы с осторожностью |
 | Нет HERMES_URL | Только маппинг | Voice-bridge читает JSON и сам переключает SOUL |
 

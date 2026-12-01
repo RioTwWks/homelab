@@ -42,8 +42,8 @@ ansible/
     common/                       # apt, Docker
     ollama/                       # Ollama + модели
     homelab_compose/              # .env + docker compose
-    voice/                        # whisper.cpp, TTS, voice_mvp.env
-    systemd/                      # whisper-server, backup timer
+    voice/                        # Hermes voice (wake/STT/TTS)
+    systemd/                      # timer-worker, backup timer, flm-asr
 scripts/configure-wizard.sh       # интерактивный выбор
 ```
 

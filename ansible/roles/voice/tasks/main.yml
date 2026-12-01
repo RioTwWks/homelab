@@ -1,8 +1,3 @@
 ---
 - name: Hermes voice stack (Phases 2+4)
   ansible.builtin.import_tasks: hermes.yml
-  when: voice_backend == 'hermes'
-
-- name: Legacy whisper.cpp voice MVP
-  ansible.builtin.import_tasks: legacy.yml
-  when: voice_backend == 'legacy'

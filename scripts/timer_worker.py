@@ -5,7 +5,7 @@ Timer worker: polls Redis for expired timers and plays a notification via TTS.
 Usage:
   python scripts/timer_worker.py
 
-Reads settings from scripts/voice_mvp.env (REDIS_URL, TTS settings, etc.).
+Reads settings from scripts/timer_worker.env (REDIS_URL, TTS settings, etc.).
 Runs as a daemon; stop with Ctrl+C or systemd.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 # Load .env
-_ENV_FILE = os.path.join(os.path.dirname(__file__), "voice_mvp.env")
+_ENV_FILE = os.path.join(os.path.dirname(__file__), "timer_worker.env")
 if os.path.isfile(_ENV_FILE):
     with open(_ENV_FILE) as f:
         for line in f:
@@ -50,7 +50,7 @@ POLL_INTERVAL = int(os.environ.get("TIMER_POLL_INTERVAL", "5"))  # seconds
 REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
 SESSION_ID = os.environ.get("HOMELAB_SESSION_ID", "home")
 
-# TTS settings (reuse from voice_mvp.env)
+# TTS settings (from timer_worker.env)
 TTS_ENGINE = os.environ.get("TTS_ENGINE", "silero")
 SILERO_PY = os.environ.get("SILERO_PY", "")
 SILERO_LANGUAGE = os.environ.get("SILERO_LANGUAGE", "ru")

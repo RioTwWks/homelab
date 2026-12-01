@@ -52,9 +52,8 @@ Ubuntu 26.04 LTS Desktop
 │   └── профили: ha, storage, photos, gitlab, torrents, search
 │
 └── AI (на хосте)
-    ├── Ollama (Qwen3 4B / 8B)
-    ├── Whisper (whisper-server)
-    └── TTS (Silero / Piper)
+    ├── Hermes (агент: wake/STT/TTS + OpenAI API :8642)
+    └── Ollama (Qwen3 4B / 8B)
 ```
 
 После перезагрузки: `systemd` → `docker` → сервисы homelab поднимаются до входа пользователя в GUI.
@@ -128,7 +127,7 @@ curl -s http://localhost:18080/healthz | jq
 
 ### 6. Host-сервисы (по мере готовности)
 
-- Whisper: [voice-mvp.md](./voice-mvp.md) → `scripts/systemd/whisper-server.service`
+- Голос (Hermes): [hermes-voice-npu.md](./hermes-voice-npu.md)
 - Media executor: [media-control.md](./media-control.md)
 - Бэкап: [backup.md](./backup.md) → `homelab-backup.timer`
 
@@ -153,7 +152,7 @@ curl -s http://localhost:18080/healthz | jq
 | web-ui | см. `docker-compose.yml` |
 | Home Assistant | 8123 |
 | media-api executor | 8091 (хост) |
-| whisper-server | 8099 (хост) |
+| Hermes API | 8642 (хост) |
 
 При конфликтах — менять в `.env` и compose.
 

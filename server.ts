@@ -26,12 +26,6 @@ let currentHomelabState: HomelabState = {
   updated_at: new Date().toISOString(),
 };
 
-interface WeatherSetting {
-  city: string;
-  district: string | null;
-}
-const weatherSettingsStore = new Map<string, WeatherSetting>();
-
 // Helper for intent detection in Russian
 function detectIntentRu(text: string): string {
   const t = text.toLowerCase();
@@ -63,9 +57,9 @@ function detectIntentRu(text: string): string {
 }
 
 // Handler for generating realistic and contextual assistant answers
-function generateAssistantReply(text: string, intent: string, sessionId: string): { reply: string; usedModel: string } {
+function generateAssistantReply(text: string, intent: string): { reply: string; usedModel: string } {
   const t = text.toLowerCase().trim();
-  const weatherPref = weatherSettingsStore.get(sessionId) || {
+  const weatherPref = {
     city: process.env.DEFAULT_WEATHER_CITY || "Новосибирск",
     district: process.env.DEFAULT_WEATHER_DISTRICT || null,
   };
@@ -186,8 +180,7 @@ const handleRoot = (_req: Request, res: Response) => {
     paths: {
       health: "/healthz",
       docs: "/docs",
-      chat: "/v1/chat",
-      chat_stream: "/v1/chat/stream",
+      chat_completions: "/v1/chat/completions",
       system_status: "/v1/system/status",
       system_services: "/v1/system/services",
       homelab_mode: "/v1/system/homelab-mode",
@@ -274,90 +267,57 @@ const postSystemServicesHandler = (req: Request, res: Response) => {
 app.post("/v1/system/services", postSystemServicesHandler);
 app.post("/api/v1/system/services", postSystemServicesHandler);
 
-// Weather settings
-const getWeatherSettingsHandler = (req: Request, res: Response) => {
-  const sessionId = (req.query?.session_id as string) || "default";
-  const setting = weatherSettingsStore.get(sessionId) || {
-    city: process.env.DEFAULT_WEATHER_CITY || "Новосибирск",
-    district: process.env.DEFAULT_WEATHER_DISTRICT || null,
-  };
-  res.json({ session_id: sessionId, city: setting.city, district: setting.district });
-};
-app.get("/v1/settings/weather", getWeatherSettingsHandler);
-app.get("/api/v1/settings/weather", getWeatherSettingsHandler);
-
-const postWeatherSettingsHandler = (req: Request, res: Response) => {
-  const { session_id = "default", city, district } = req.body || {};
-  weatherSettingsStore.set(session_id, {
-    city: city || "Новосибирск",
-    district: district || null,
-  });
-  res.json({ ok: true, session_id, city, district });
-};
-app.post("/v1/settings/weather", postWeatherSettingsHandler);
-app.post("/api/v1/settings/weather", postWeatherSettingsHandler);
-
-// Chat Non-streaming
-const postChatHandler = (req: Request, res: Response) => {
-  const text = String(req.body?.text || "");
-  const sessionId = String(req.body?.session_id || "webui");
+// Chat (OpenAI-compatible, mirrors the Hermes API server)
+const postChatCompletionsHandler = async (req: Request, res: Response) => {
+  const body = req.body || {};
+  const messages: Array<{ role: string; content: string }> = Array.isArray(body.messages) ? body.messages : [];
+  const lastUser = [...messages].reverse().find((m) => m.role === "user");
+  const text = lastUser?.content || "";
   const intent = detectIntentRu(text);
+  const { reply } = generateAssistantReply(text, intent);
+  const model = String(body.model || "hermes-agent");
+  const stream = Boolean(body.stream);
 
-  const t0 = Date.now();
-  const { reply, usedModel } = generateAssistantReply(text, intent, sessionId);
-  const totalMs = Date.now() - t0 + 25;
-
-  res.json({
-    reply_text: reply,
-    intent,
-    used_model: usedModel,
-    sources: [],
-    timings_ms: { tools: 12, llm: totalMs - 12, total: totalMs },
-  });
-};
-app.post("/v1/chat", postChatHandler);
-app.post("/api/v1/chat", postChatHandler);
-
-// Chat Streaming (Server-Sent Events)
-const postChatStreamHandler = async (req: Request, res: Response) => {
-  const text = String(req.body?.text || "");
-  const sessionId = String(req.body?.session_id || "webui");
-  const intent = detectIntentRu(text);
+  if (!stream) {
+    res.json({
+      id: "chatcmpl-mock",
+      object: "chat.completion",
+      created: Math.floor(Date.now() / 1000),
+      model,
+      choices: [{ index: 0, message: { role: "assistant", content: reply }, finish_reason: "stop" }],
+    });
+    return;
+  }
 
   res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
   res.setHeader("Cache-Control", "no-cache, no-transform");
   res.setHeader("X-Accel-Buffering", "no");
   res.flushHeaders();
 
-  const t0 = Date.now();
-  const { reply, usedModel } = generateAssistantReply(text, intent, sessionId);
+  const sse = (obj: unknown) => res.write(`data: ${JSON.stringify(obj)}\n\n`);
+  sse({
+    id: "chatcmpl-mock",
+    object: "chat.completion.chunk",
+    created: Math.floor(Date.now() / 1000),
+    model,
+    choices: [{ index: 0, delta: { role: "assistant" }, finish_reason: null }],
+  });
 
-  // If the reply is short or tool-based, emit chunk and done
   const parts = reply.match(/[^.!?\n]+[.!?\n]?/g) || [reply];
-
   for (const part of parts) {
     if (res.writableEnded) break;
-    res.write(`data: ${JSON.stringify({ chunk: part })}\n\n`);
+    sse({ choices: [{ index: 0, delta: { content: part }, finish_reason: null }] });
     await new Promise((r) => setTimeout(r, 20));
   }
 
   if (!res.writableEnded) {
-    const totalMs = Date.now() - t0 + 15;
-    res.write(
-      `data: ${JSON.stringify({
-        done: true,
-        reply_text: reply,
-        intent,
-        used_model: usedModel,
-        sources: [],
-        timings_ms: { tools: 10, llm: totalMs - 10, total: totalMs },
-      })}\n\n`
-    );
+    sse({ choices: [{ index: 0, delta: {}, finish_reason: "stop" }] });
+    res.write("data: [DONE]\n\n");
     res.end();
   }
 };
-app.post("/v1/chat/stream", postChatStreamHandler);
-app.post("/api/v1/chat/stream", postChatStreamHandler);
+app.post("/v1/chat/completions", postChatCompletionsHandler);
+app.post("/api/v1/chat/completions", postChatCompletionsHandler);
 
 // Static files from web_ui
 const uiDir = path.join(process.cwd(), "web_ui");

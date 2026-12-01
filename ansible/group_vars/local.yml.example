@@ -8,7 +8,6 @@ homelab_preset: minimal
 
 homelab_enable_voice: false
 homelab_enable_ollama: true
-homelab_enable_systemd_whisper: false
 homelab_enable_systemd_timer_worker: false
 homelab_enable_backup_timer: false
 
@@ -32,8 +31,7 @@ openweather_api_key: ""
 yandex_weather_api_key: ""
 
 voice_user: "{{ ansible_user_id }}"
-whisper_model_name: medium
-tts_engine: piper
+tts_engine: silero
 
 backup_dir: /backup/homelab
 backup_retention_days: 14

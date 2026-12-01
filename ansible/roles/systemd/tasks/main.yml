@@ -1,24 +1,4 @@
 ---
-- name: Install whisper-server systemd unit (legacy stack)
-  ansible.builtin.template:
-    src: whisper-server.service.j2
-    dest: /etc/systemd/system/whisper-server.service
-    mode: "0644"
-  when:
-    - voice_backend | default('hermes') == 'legacy'
-    - homelab_enable_systemd_whisper | bool
-  notify: Reload systemd
-
-- name: Enable whisper-server (legacy stack)
-  ansible.builtin.systemd:
-    name: whisper-server
-    enabled: true
-    state: started
-    daemon_reload: true
-  when:
-    - voice_backend | default('hermes') == 'legacy'
-    - homelab_enable_systemd_whisper | bool
-
 - name: Install FLM ASR server systemd unit (Hermes NPU STT)
   ansible.builtin.template:
     src: flm-asr.service.j2
@@ -40,6 +20,10 @@
     - voice_backend | default('hermes') == 'hermes'
     - hermes_enable_npu_stt | bool
     - homelab_enable_systemd_flm_asr | bool
+
+- name: Host TTS venv for timer worker
+  ansible.builtin.import_tasks: timer-tts.yml
+  when: homelab_enable_systemd_timer_worker | bool
 
 - name: Install timer-worker systemd unit
   ansible.builtin.template:

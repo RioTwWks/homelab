@@ -1,5 +1,5 @@
 ---
-- name: Homelab homelab — remote access clients (Headscale / Cloudflare)
+- name: Homelab — remote access clients (Headscale / Cloudflare)
   hosts: homelab
   gather_facts: true
 

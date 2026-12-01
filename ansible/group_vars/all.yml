@@ -34,7 +34,6 @@ homelab_preset: minimal
 # Feature flags
 homelab_enable_voice: false
 homelab_enable_ollama: true
-homelab_enable_systemd_whisper: false
 homelab_enable_systemd_timer_worker: false
 homelab_enable_backup_timer: false
 
@@ -69,7 +68,7 @@ nextcloud_trusted_domains: "localhost 127.0.0.1"
 gitlab_external_url: http://localhost:18090
 grafana_admin_password: admin
 
-# Voice (host) — Hermes default (Phase 2); legacy whisper.cpp optional
+# Voice (host) — Hermes (Phase 2)
 voice_backend: hermes
 voice_user: "{{ ansible_user_id | default(lookup('env', 'USER')) }}"
 hermes_home: "{{ ansible_env.HOME }}/.hermes"
@@ -89,9 +88,6 @@ flm_serve_port: 52625
 flm_pmode: powersaver
 homelab_enable_systemd_flm_asr: false
 
-whisper_cpp_dir: "{{ ansible_env.HOME }}/.local/src/whisper.cpp"
-whisper_model_name: medium
-whisper_server_port: 8099
 tts_engine: piper
 piper_venv: "{{ ansible_env.HOME }}/.venvs/piper"
 silero_venv: "{{ ansible_env.HOME }}/.venvs/silero"

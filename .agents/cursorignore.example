@@ -14,7 +14,7 @@ context.md
 # Локальные секреты и runner state
 .env
 .env.*
-scripts/voice_mvp.env
+scripts/timer_worker.env
 gitlab-runner-config/.runner_system_id
 gitlab-runner-config/config.toml
 
