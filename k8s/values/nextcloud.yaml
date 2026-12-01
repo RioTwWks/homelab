@@ -105,3 +105,13 @@ resources:
     memory: 512Mi
   limits:
     memory: 2Gi
+
+# Ingress (фаза 3): включить после установки ingress-контроллера (k8s/values/ingress/).
+# При TLS через cert-manager — добавить tls/annotations (k8s/manifests/cluster-issuer-*.yaml).
+#   ingress:
+#     enabled: true
+#     className: traefik
+#     hosts:
+#       - host: cloud.localhost
+#         paths:
+#           - path: /

@@ -1,0 +1,16 @@
+# Общий ingress-контроллер (вариант 3): Caddy (авто-HTTPS).
+# Чарт: caddy-ingress-controller (caddyserver).
+#   helm repo add caddy https://caddyserver.github.io/ingress/
+#   helm install caddy caddy/caddy-ingress-controller -n infra -f k8s/values/ingress/caddy.yaml
+#
+# NB: точные ключи values зависят от версии чарта — сверь с
+# https://github.com/caddyserver/ingress (каталог charts/). Ниже — минимальный
+# стартовый набор (NodePort для параллельной фазы). Caddy умеет выпускать TLS
+# сам (on-demand Let's Encrypt), cert-manager для него опционален.
+ingressController:
+  replicaCount: 1
+  service:
+    type: NodePort
+    # nodePorts:
+    #   http: 30080
+    #   https: 30443

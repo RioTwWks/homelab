@@ -1,0 +1,55 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "homelab.fullname" . }}
+  labels:
+    {{- include "homelab.labels" . | nindent 4 }}
+    app.kubernetes.io/name: {{ include "homelab.fullname" . }}
+    app.kubernetes.io/component: ingress
+  {{- if .Values.ingress.clusterIssuer }}
+  annotations:
+    cert-manager.io/cluster-issuer: {{ .Values.ingress.clusterIssuer }}
+  {{- end }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- if .Values.ingress.clusterIssuer }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.hosts.system | quote }}
+        - {{ .Values.ingress.hosts.media | quote }}
+        - {{ .Values.ingress.hosts.ui | quote }}
+      secretName: {{ include "homelab.fullname" . }}-tls
+  {{- end }}
+  rules:
+    - host: {{ .Values.ingress.hosts.system | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "homelab.fullname" . }}-system-api
+                port:
+                  number: {{ .Values.systemApi.service.port }}
+    - host: {{ .Values.ingress.hosts.media | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "homelab.fullname" . }}-media-api
+                port:
+                  number: {{ .Values.mediaApi.service.port }}
+    - host: {{ .Values.ingress.hosts.ui | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "homelab.fullname" . }}-ui
+                port:
+                  number: {{ .Values.ui.service.port }}
+{{- end }}

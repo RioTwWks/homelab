@@ -1,0 +1,10 @@
+# Self-signed issuer — внутренние HTTPS-сертификаты без внешних доменов.
+# Для трафика внутри кластера/LAN (за VPN) этого достаточно; браузер будет
+# ругаться на самоподписанный сертификат — это ожидаемо.
+# Применение: kubectl apply -f k8s/manifests/cluster-issuer-selfsigned.yaml
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned-issuer
+spec:
+  selfSigned: {}

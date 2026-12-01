@@ -1,0 +1,22 @@
+# Let's Encrypt (ACME) — публичные домены для внешнего доступа.
+# Перед применением заменить на реальные значения:
+#   1) spec.acme.email — реальный email;
+#   2) выбрать solver: http01 (нужен публичный 80/443 на хосте) или dns01
+#      (нужен DNS-провайдер, см. docs cert-manager);
+#   3) ingressClassName — совпадает с выбранным ingress-контроллером
+#      (traefik | nginx | caddy).
+# Применение: kubectl apply -f k8s/manifests/cluster-issuer-letsencrypt.yaml
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-prod
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: admin@example.com # TODO: реальный email
+    privateKeySecretRef:
+      name: letsencrypt-prod-account-key
+    solvers:
+      - http01:
+          ingress:
+            ingressClassName: traefik

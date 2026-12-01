@@ -147,3 +147,17 @@ ui:
       memory: 16Mi
     limits:
       memory: 64Mi
+
+# Общий ingress для ядра (фаза 3). Включается после установки ingress-контроллера
+# (см. k8s/values/ingress/); className — traefik | nginx | caddy.
+# При включении сервисы можно перевести с NodePort на ClusterIP.
+ingress:
+  enabled: false
+  className: "" # traefik | nginx | caddy
+  hosts:
+    system: system.localhost
+    media: media.localhost
+    ui: homelab.localhost
+  # TLS через cert-manager: имя ClusterIssuer (selfsigned-issuer | letsencrypt-prod).
+  # Пусто = HTTP без TLS.
+  clusterIssuer: ""

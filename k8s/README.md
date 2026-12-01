@@ -275,6 +275,112 @@ registry `registry.localhost:30090`, ssh `:30222`. Финальные порты
 предупредить в README проекта. Внутренний Prometheus GitLab выключен —
 мониторинг придёт в фазе 4.
 
+## Фаза 3 — ingress, TLS, Sealed Secrets
+
+Инфраструктурные компоненты кластера (план §5). Сервисы переводятся с NodePort
+на `ClusterIP` + ingress. Ingress-контроллер — один из трёх вариантов.
+
+### Namespace
+
+```bash
+kubectl apply -f k8s/namespaces/   # добавит namespace infra
+```
+
+### Ingress-контроллер (выбрать один)
+
+| Вариант | Чарт | values | ingressClassName |
+|---|---|---|---|
+| Traefik | `traefik/traefik` | `k8s/values/ingress/traefik.yaml` | `traefik` |
+| ingress-nginx | `ingress-nginx/ingress-nginx` | `k8s/values/ingress/ingress-nginx.yaml` | `nginx` |
+| Caddy (авто-HTTPS) | `caddy/caddy-ingress-controller` | `k8s/values/ingress/caddy.yaml` | `caddy` |
+
+```bash
+# Traefik
+helm repo add traefik https://traefik.github.io/charts
+helm install traefik traefik/traefik -n infra -f k8s/values/ingress/traefik.yaml
+
+# или ingress-nginx
+helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
+helm install ingress-nginx ingress-nginx/ingress-nginx -n infra -f k8s/values/ingress/ingress-nginx.yaml
+
+# или Caddy
+helm repo add caddy https://caddyserver.github.io/ingress/
+helm install caddy caddy/caddy-ingress-controller -n infra -f k8s/values/ingress/caddy.yaml
+```
+
+NB: GitLab-чарт использует собственный `nginx-ingress` (NodePort 30090/30443) —
+это отдельный инстанс с отдельным ingressClass, на общий контроллер не влияет.
+
+### cert-manager (TLS)
+
+```bash
+helm repo add jetstack https://charts.jetstack.io
+helm install cert-manager jetstack/cert-manager \
+  -n cert-manager --create-namespace -f k8s/values/cert-manager.yaml
+```
+
+Issuer'ы — оба варианта, выбрать по сценарию:
+
+```bash
+# Внутренние HTTPS (LAN/VPN, самоподписанные) — без внешних доменов
+kubectl apply -f k8s/manifests/cluster-issuer-selfsigned.yaml
+
+# Публичные домены (Let's Encrypt) — перед применением подставить email и
+# solver в k8s/manifests/cluster-issuer-letsencrypt.yaml
+kubectl apply -f k8s/manifests/cluster-issuer-letsencrypt.yaml
+```
+
+Внешний доступ (AmneziaWG/Headscale/Cloudflare Tunnel, `docs/remote-access.md`)
+терминирует TLS на своей стороне — для внутреннего ingress хватает self-signed
+или HTTP.
+
+### Sealed Secrets (секреты в Git)
+
+```bash
+helm repo add sealed-secrets https://bitnami-labs.github.io/sealed-secrets
+helm install sealed-secrets sealed-secrets/sealed-secrets \
+  -n kube-system -f k8s/values/sealed-secrets.yaml
+```
+
+Запечатать секрет из `.env` в `SealedSecret` (шифрованный — можно в Git):
+
+```bash
+scripts/k8s-seal.sh homelab homelab-api HOME_ASSISTANT_TOKEN=... OTHER_KEY=...
+# или из файла:
+scripts/k8s-seal.sh homelab homelab-api --from-env-file .env
+```
+
+Результат — `<name>.sealed.yaml`, коммитится. Открытый `.env`/plain Secret — нет.
+
+### Проброс сервисов (NodePort → ingress)
+
+Ядро (system-api, media-api, web-ui) пробрасывается через чарт — включить в
+`k8s/charts/homelab/values.yaml`:
+
+```yaml
+ingress:
+  enabled: true
+  className: traefik            # под выбранный контроллер
+  # clusterIssuer: selfsigned-issuer   # для TLS через cert-manager
+```
+
+Хосты ядра (по умолчанию): `system.localhost`, `media.localhost`, `homelab.localhost`.
+При `clusterIssuer` добавляются TLS + annotation `cert-manager.io/cluster-issuer`.
+
+Community-чарты: ingress включается в их `k8s/values/*.yaml` (скелеты уже добавлены,
+точные ключи — `helm show values <chart>`):
+
+| Сервис | host (пример) |
+|---|---|
+| SearxNG | `search.localhost` |
+| qBittorrent | `torrents.localhost` |
+| Nextcloud | `cloud.localhost` |
+| Immich | `photos.localhost` |
+| Home Assistant | `home.localhost` |
+
+GitLab использует собственный `nginx-ingress` (NodePort 30090/30443) — общий
+контроллер для него не нужен.
+
 ## Валидация чартов
 
 ```bash

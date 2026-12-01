@@ -43,3 +43,11 @@ persistence:
   storageClass: local-path
   accessMode: ReadWriteOnce
   size: 5Gi # под размер docker-тома homeassistant_config
+
+# Ingress (фаза 3): включить после установки ingress-контроллера (k8s/values/ingress/).
+# Точные ключи см. `helm show values home-assistant/home-assistant`.
+#   ingress:
+#     enabled: true
+#     className: traefik
+#     hosts:
+#       - host: home.localhost

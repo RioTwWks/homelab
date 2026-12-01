@@ -70,3 +70,17 @@ persistence:
     # NB: в compose этот том shared с TorrServer (ro). local-path — RWO:
     # при миграции TorrServer в кластер перейти на hostPath/RAID (docs/storage-raid.md)
     # или переносить оба сервиса одним релизом.
+
+# Ingress (фаза 3): app-template использует ingress.<name>. Включить после установки
+# контроллера (k8s/values/ingress/); точные ключи — `helm show values` app-template.
+#   ingress:
+#     main:
+#       enabled: true
+#       className: traefik
+#       hosts:
+#         - host: torrents.localhost
+#           paths:
+#             - path: /
+#               service:
+#                 name: main
+#                 port: http

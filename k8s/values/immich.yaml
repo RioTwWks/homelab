@@ -82,3 +82,17 @@ machine-learning:
               memory: 512Mi
             limits:
               memory: 2Gi
+
+# Ingress (фаза 3): immich (common library) использует ingress.main. Включить после
+# установки контроллера; точные ключи — `helm show values immich/immich`.
+#   ingress:
+#     main:
+#       enabled: true
+#       className: traefik
+#       hosts:
+#         - host: photos.localhost
+#           paths:
+#             - path: /
+#               service:
+#                 name: main
+#                 port: http

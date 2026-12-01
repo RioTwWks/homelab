@@ -1,0 +1,15 @@
+# Общий ingress-контроллер (вариант 1): Traefik.
+# Официальный чарт: traefik/traefik.
+#   helm repo add traefik https://traefik.github.io/charts
+#   helm install traefik traefik/traefik -n infra -f k8s/values/ingress/traefik.yaml
+#
+# K3s ставится с --disable=traefik (scripts/k8s-install.sh), поэтому Traefik
+# поднимаем отдельным релизом под своим контролем. Минимальный стартовый набор —
+# точные ключи см. в values чарта: https://github.com/traefik/traefik-helm-chart
+deployment:
+  replicas: 1
+service:
+  type: NodePort
+  # nodePorts:            # зафиксировать порты при необходимости
+  #   web: 30080          # HTTP
+  #   websecure: 30443    # HTTPS (TLS терминирует Traefik через cert-manager)

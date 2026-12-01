@@ -1,0 +1,10 @@
+# cert-manager — выпуск TLS-сертификатов (план docs/k8s-helm-plan.md, фаза 3).
+# Официальный чарт: jetstack/cert-manager.
+#   helm repo add jetstack https://charts.jetstack.io
+#   helm install cert-manager jetstack/cert-manager \
+#     -n cert-manager --create-namespace -f k8s/values/cert-manager.yaml
+#
+# После установки применить issuer'ы:
+#   kubectl apply -f k8s/manifests/cluster-issuer-selfsigned.yaml    # внутренние HTTPS
+#   kubectl apply -f k8s/manifests/cluster-issuer-letsencrypt.yaml   # публичные домены
+installCRDs: true

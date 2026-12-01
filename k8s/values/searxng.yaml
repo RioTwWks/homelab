@@ -56,3 +56,11 @@ resources:
     memory: 256Mi
   limits:
     memory: 512Mi
+
+# Ingress (фаза 3): включить после установки ingress-контроллера (k8s/values/ingress/).
+# Точные ключи см. `helm show values searxng/searxng` — структура зависит от версии чарта.
+#   ingress:
+#     enabled: true
+#     className: traefik
+#     hosts:
+#       - host: search.localhost
