@@ -123,9 +123,11 @@ scripts/
 
 ### Фаза 5 — решение по host-сервисам и декомиссия compose
 
-- Оценить перенос Ollama/STT/TTS в кластер: AMD GPU device plugin, проброс `/dev/kfd`, `/dev/dri`, аудио. Скорее всего — оставить на хосте вместе с Hermes (задокументировать решение).
-- После стабильной работы (≥2 недели без откатов): заархивировать compose-профили, обновить README/`docs/architecture.md`.
-- **Критерий выхода**: `docker-compose.yml` содержит только то, что реально осталось (или помечен legacy).
+- **Решение принято:** Ollama/STT/TTS/wake word + Hermes + executors остаются на хосте — им нужны GPU (Radeon 890M), NPU (XDNA), аудиоустройства и прямой доступ к сессии/HDMI. Проброс в K8s (AMD device plugin, `/dev/kfd`/`/dev/dri`, аудио) усложняет отладку и не даёт выгоды на single-node. Задокументировано в §3.
+- Профиль `voice` (speaker-recognition, speaker-personality-middleware) — часть голосового контура, остаётся в compose рядом с Hermes.
+- Compose-манифесты помечаются legacy (шапка `docker-compose.yml`), но остаются как путь отката и reference.
+- После ≥2 недель стабильной работы без откатов: заархивировать compose-профили, обновить README/`docs/architecture.md`.
+- **Критерий выхода**: `docker-compose.yml` содержит только host-зависимые остатки (или помечен legacy); README/`docs/architecture.md` отражают K8s.
 
 ## 6. Риски и откат
 

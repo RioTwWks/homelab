@@ -412,6 +412,26 @@ Headroom: Ollama на хосте держит ≥8 GB — resources для Prome
 NB: в k8s node-exporter скрапится как `node-exporter` (в compose был `node`) —
 k8s-версия дашборда (`grafana-dashboard-homelab-overview.yaml`) уже адаптирована.
 
+## Фаза 5 — host-сервисы и декомиссия compose
+
+Решение: GPU/NPU/аудио-сервисы остаются **на хосте** — проброс в K8s нецелесообразен
+на single-node (device plugin, `/dev/kfd`/`/dev/dri`, аудио).
+
+| Компонент | Где | Почему на хосте |
+|---|---|---|
+| Hermes (:8642) | хост | оркестратор: Ollama + голос + host tools |
+| Ollama (:11434) | хост | Radeon 890M (ROCm, /dev/kfd, /dev/dri) |
+| STT — FastFlowLM NPU (:52625) | хост | NPU XDNA, Ryzen AI driver |
+| TTS / wake word | хост | аудиоустройства |
+| media executor (:8091), mode executor (:8092) | хост | HDMI / сессия / браузер |
+| timer_worker | хост | Redis polling + TTS |
+| all-smi (:19095) | хост | GPU/NPU метрики (скрапится кластером) |
+
+Всё контейнерное — в кластере (чарт `homelab` + community-чарты + мониторинг).
+`docker-compose.yml` помечен legacy (шапка), остаётся как откат до стабилизации.
+Профиль `voice` (speaker-recognition, speaker-personality-middleware) — часть
+голосового контура, остаётся в compose рядом с Hermes.
+
 ## Валидация чартов
 
 ```bash

@@ -1,3 +1,6 @@
+# LEGACY: контейнерная часть homelab мигрирует на K3s + Helm (docs/k8s-helm-plan.md).
+# Этот файл остаётся как путь отката и reference до полной стабилизации кластера (фаза 5).
+# Актуальные сервисы: k8s/charts/homelab (ядро) и k8s/values/* (community-чарты).
 services:
   redis:
     image: redis:7-alpine
