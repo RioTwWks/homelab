@@ -118,7 +118,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install Ansible + PyYAML
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ansible-core python3-yaml
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update -qq && sudo apt-get install -y -qq ansible-core python3-yaml && exit 0
+            echo "apt attempt $i failed (transient mirror/network error), retrying in 10s..."
+            sleep 10
+          done
+          exit 1
 
       - name: Verify runbook (voice Ansible, monitoring configs)
         run: bash scripts/verify-runbook-voice-monitoring.sh
@@ -145,7 +151,13 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install Ansible
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ansible-core jq
+        run: |
+          for i in 1 2 3; do
+            sudo apt-get update -qq && sudo apt-get install -y -qq ansible-core jq && exit 0
+            echo "apt attempt $i failed (transient mirror/network error), retrying in 10s..."
+            sleep 10
+          done
+          exit 1
 
       - name: Verify runbook (Ansible + OpenCode JSON)
         run: bash scripts/verify-runbook-remote-access-opencode.sh
