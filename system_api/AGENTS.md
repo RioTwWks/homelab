@@ -3,6 +3,21 @@
 FastAPI-сервис системного слоя homelab: переключение режимов (AI / Gaming / Media)
 и health-пробы для дашборда. Чат/голос — в Hermes.
 
+## Стек и конвенции
+
+- Python 3.12, FastAPI, Pydantic v2, uvicorn, httpx, redis.
+- Type hints обязательны; логирование `logging.getLogger(__name__)`, не `print()`.
+
+## Структура
+
+```
+app/
+  main.py           # routes
+  homelab_mode.py   # переключение режимов (state + форвард на executor)
+  redis_cache.py    # JSON cache
+tests/
+```
+
 ## Запуск локально
 
 ```bash
@@ -40,5 +55,8 @@ curl http://localhost:8080/healthz
 pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest tests/ -v
 ```
+
+- `TestClient` для sync endpoints; `@patch` для Redis (`redis_cache`) и httpx.
+- Не требовать живой Redis/Ollama в unit-тестах.
 
 Документация: `docs/homelab-modes.md`, `docs/architecture.md`.

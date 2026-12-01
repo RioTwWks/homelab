@@ -1,6 +1,11 @@
 # media_api
 
-FastAPI-сервис медиа-команд: принимает JSON-команды от system-api и пересылает на host executor.
+FastAPI-сервис медиа-команд: принимает JSON-команды и пересылает на host executor.
+
+## Стек и конвенции
+
+- Python 3.12, FastAPI, Pydantic v2, httpx.
+- Type hints обязательны; логирование `logging.getLogger(__name__)`, не `print()`.
 
 ## Запуск
 
@@ -45,6 +50,9 @@ pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest tests/ -v
 ```
 
-## Связь с system-api
+- `TestClient` для sync endpoints; `@patch` для httpx (`AsyncMock` для async).
+- Не требовать живой executor в unit-тестах.
 
-Голосовые фразы парсятся в `system_api/app/tools/media_control.py` → POST на `MEDIA_API_BASE_URL/v1/command`.
+## Связь с Hermes
+
+Команды приходят из Hermes tool (`hermes/homelab_tools/media_control.py`) → POST на `MEDIA_API_BASE_URL/v1/command`.

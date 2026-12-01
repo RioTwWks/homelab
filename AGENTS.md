@@ -16,7 +16,8 @@
 | `k8s/` | K3s + Helm: чарт ядра `charts/homelab`, values community-чартов, namespaces (миграция по `docs/k8s-helm-plan.md`) |
 | `docker-compose.yml` | Основной стек |
 | `docker-compose.raid*.example.yml` | **Override**, не standalone |
-| `.agents/rules/` | AI Agents project rules (`.mdc`) |
+| `.opencode/` | OpenCode: скиллы (`.opencode/skills/`) |
+| `opencode.jsonc` | Проектный конфиг OpenCode (права shell, watcher) |
 | `.agents/plans/` | Архитектурный план (исторический контекст) |
 
 **Не путать:** `context.md` в корне — заметки из чата, не операционная документация. Ориентир: `README.md` + `docs/`.
@@ -75,7 +76,13 @@ Docker: system-api:18080, media-api:8090, redis, qdrant, mqtt, web-ui:18079 + op
 - Секреты только в `.env` (gitignored). Не коммитить ключи API, HA token, пароли.
 - Минимальный diff: не трогать несвязанный код.
 - Тесты: pytest в `*/tests/`, моки для Redis/httpx/Ollama.
-- CI: `.github/workflows/ci.yml` на `main`.
+- CI: `.github/workflows/ci.yml` на `main` (push/PR): job `python-api` (matrix system_api/media_api, pytest), `flutter-app` (analyze + test), `docker-compose` (config base + RAID overrides).
+
+## Перед коммитом
+
+- Python: `python -m pytest tests/ -v` в изменённом пакете (system_api / media_api / hermes).
+- Flutter: `flutter analyze && flutter test` при изменениях в `homelab_app/`.
+- Compose: `docker compose -f docker-compose.yml config --quiet` при изменении YAML.
 
 ## Документация по темам
 

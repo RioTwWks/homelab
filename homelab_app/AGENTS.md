@@ -33,6 +33,16 @@ flutter build linux
 flutter build windows
 ```
 
+## Стиль
+
+- Следовать `analysis_options.yaml` (`package:flutter_lints/flutter.yaml`) и `flutter_lints` ^6.
+- Dart SDK `^3.11.0` (см. `pubspec.yaml`).
+- HTTP через пакет `http`; stateful widgets для theme/settings (`shared_preferences`).
+
+## Платформы
+
+`android/`, `ios/`, `linux/`, `macos/`, `windows/`, `web/` — не ломать кроссплатформенность без необходимости.
+
 ## При изменении API
 
 Обновить `homelab_api.dart` и модели в `lib/src/models/`. Синхронизировать с `web_ui/app.js` при необходимости.

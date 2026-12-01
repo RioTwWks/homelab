@@ -1,9 +1,3 @@
----
-description: Host-side scripts — voice pipeline, backup, media executor, timers, systemd
-globs: scripts/**/*
-alwaysApply: false
----
-
 # Host scripts (`scripts/`)
 
 Скрипты работают **вне Docker** на Linux-хосте с доступом к микрофону, ALSA, браузеру.

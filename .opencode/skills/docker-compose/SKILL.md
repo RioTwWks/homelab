@@ -1,7 +1,6 @@
 ---
-description: Docker Compose profiles, ports, override files, service wiring
-globs: docker-compose*.yml,system_api/Dockerfile,media_api/Dockerfile,web-ui.nginx.conf
-alwaysApply: false
+name: Docker Compose (homelab)
+description: Правила работы с docker-compose в homelab — профили, порты, RAID override, host wiring, SearXNG, Immich ML pin
 ---
 
 # Docker Compose
@@ -29,7 +28,6 @@ alwaysApply: false
 
 `docker-compose.raid.example.yml` и `docker-compose.raid-full.example.yml` — **только overrides volumes**.
 
-Использование:
 ```bash
 cp docker-compose.raid.example.yml docker-compose.override.yml
 # или

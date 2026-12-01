@@ -1,0 +1,31 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "watcher": {
+    "ignore": [
+      "homelab_app/build/**",
+      "homelab_app/.dart_tool/**",
+      "docs/drafts/**"
+    ]
+  },
+  "permissions": [
+    { "action": "shell", "resource": "pytest *", "effect": "allow" },
+    { "action": "shell", "resource": "python -m pytest *", "effect": "allow" },
+    { "action": "shell", "resource": "make test *", "effect": "allow" },
+    { "action": "shell", "resource": "docker compose config *", "effect": "allow" },
+    { "action": "shell", "resource": "helm template *", "effect": "allow" },
+    { "action": "shell", "resource": "helm lint *", "effect": "allow" },
+    { "action": "shell", "resource": "bash scripts/k8s-validate.sh *", "effect": "allow" },
+    { "action": "shell", "resource": "bash scripts/hermes-validate-tools.sh *", "effect": "allow" },
+
+    { "action": "shell", "resource": "kubectl apply *", "effect": "deny" },
+    { "action": "shell", "resource": "kubectl delete *", "effect": "deny" },
+    { "action": "shell", "resource": "bash scripts/k8s-install.sh *", "effect": "deny" },
+
+    { "action": "shell", "resource": "ansible-playbook *", "effect": "ask" },
+    { "action": "shell", "resource": "helm upgrade *", "effect": "ask" },
+    { "action": "shell", "resource": "helm install *", "effect": "ask" },
+    { "action": "shell", "resource": "docker compose up *", "effect": "ask" },
+    { "action": "shell", "resource": "docker compose down *", "effect": "ask" },
+    { "action": "shell", "resource": "bash scripts/backup.sh *", "effect": "ask" }
+  ]
+}
