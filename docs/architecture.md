@@ -12,7 +12,7 @@
 | Медиацентр | Kodi, Stremio, браузер на HDMI → ТВ |
 | Homelab-сервер | Docker-сервисы, API, хранилища, CI |
 
-Репозиторий `homelab` — **верхний уровень управления**: `docker-compose.yml`, конфиги, скрипты хоста, документация. Ubuntu занимается железом и desktop, Docker — сервисами.
+Репозиторий `homelab` — **верхний уровень управления**: `k8s/` (чарты, values, манифесты K3s + Helm), `docker-compose.yml` (legacy-откат), конфиги, скрипты хоста, документация. Ubuntu занимается железом и desktop, K3s/Docker — сервисами.
 
 ## Слои на хосте
 
@@ -75,6 +75,35 @@ Ollama **не** заворачивают в Docker на desktop/Linux: на iGPU
 - Hermes → Home Assistant, `media-api`, внешние API погоды/новостей (через skills/tools)
 - `system-api` (`:18080`) → режимы homelab, health-пробы дашборда
 - `media-api` → executor на хосте (`MEDIA_EXECUTOR_URL`)
+
+## Kubernetes (K3s + Helm)
+
+Контейнерная часть мигрирует с Docker Compose на **K3s + Helm** (план: [k8s-helm-plan.md](./k8s-helm-plan.md)). Цель — self-healing, декларативность и community-чарты; вся конфигурация в Git.
+
+### В кластере (K3s + Helm)
+
+| Сервис | Чарт | Namespace |
+|---|---|---|
+| Redis, Qdrant, MQTT | собственный `charts/homelab` | `homelab` |
+| media-api (:8090) | собственный `charts/homelab` | `homelab` |
+| system-api (:18080) | собственный `charts/homelab` | `homelab` |
+| web-ui (:18079) | собственный `charts/homelab` | `homelab` |
+| Home Assistant, Nextcloud, Immich, qBittorrent, SearxNG, GitLab | community | `home`/`storage`/`photos`/`media`/`search`/`gitlab` |
+| Prometheus, Grafana, alertmanager | `kube-prometheus-stack` | `monitoring` |
+| ingress, cert-manager, Sealed Secrets | официальные | `infra`/`kube-system` |
+
+### На хосте (вне K8s)
+
+Hermes (:8642), Ollama (:11434), STT/TTS/wake word, media executor (:8091),
+mode executor (:8092), Kodi/Stremio/браузер, timer_worker, all-smi (:19095) —
+нужны GPU (Radeon 890M), NPU (XDNA), аудиоустройства и прямой доступ к HDMI/сессии.
+
+### Связность
+
+- кластер → хост: `host.k3s.internal` (Ollama :11434, executors :8091/:8092, Hermes :8642, all-smi :19095);
+- хост → кластер: NodePort/ingress (:18080, :8090).
+
+Compose-манифесты остаются legacy-откатом до стабилизации кластера (фаза 5).
 
 ## Голосовой контур
 
@@ -173,6 +202,7 @@ Proxmox уместен для чистого homelab без игр и без LLM
 ## Связанные документы
 
 - [platform.md](./platform.md) — выбор Ubuntu 26.04 Desktop, железо, установка.
+- [k8s-helm-plan.md](./k8s-helm-plan.md) — миграция на K3s + Helm, поэтапный план.
 - [voice-mvp.md](./voice-mvp.md) — голосовой MVP на хосте.
 - [../README.md](../README.md) — быстрый старт и curl-примеры.
 - [../context.md](../context.md) — исходный контекст проекта и обсуждение с ChatGPT.
