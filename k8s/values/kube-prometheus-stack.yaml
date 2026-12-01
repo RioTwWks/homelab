@@ -1,0 +1,82 @@
+# Observability — kube-prometheus-stack (план docs/k8s-helm-plan.md, фаза 4).
+# Заменяет compose-профиль monitoring: Prometheus + Grafana + alertmanager +
+# node-exporter + kube-state-metrics из коробки. homelab-дашборд и алерты — в
+# k8s/manifests/ (grafana-dashboard-homelab-overview.yaml, prometheus-rule-homelab.yaml).
+#
+# Установка:
+#   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+#   helm install monitoring prometheus-community/kube-prometheus-stack \
+#     -n monitoring -f k8s/values/kube-prometheus-stack.yaml \
+#     --set grafana.adminPassword=<пароль>
+#
+# Пароль Grafana НЕ храним в Git: --set или существующий Secret (grafana.admin.existingSecret).
+
+prometheus:
+  prometheusSpec:
+    # Хост-цели: all-smi (:19095, энергия iGPU/NPU) и blackbox-пробы Ollama/system-api.
+    # host.k3s.internal → хост (K3s ≥ v1.30), как в остальном чарте.
+    additionalScrapeConfigs:
+      - job_name: all-smi
+        metrics_path: /metrics
+        scrape_interval: 10s
+        static_configs:
+          - targets: ["host.k3s.internal:19095"]
+      - job_name: blackbox
+        metrics_path: /probe
+        params:
+          module: [http_2xx]
+        static_configs:
+          - targets:
+              - http://host.k3s.internal:11434/api/tags
+              - http://host.k3s.internal:18080/healthz
+        relabel_configs:
+          - source_labels: [__address__]
+            target_label: __param_target
+          - source_labels: [__param_target]
+            target_label: instance
+          - target_label: __address__
+            replacement: blackbox-exporter:9115
+          - source_labels: [__param_target]
+            regex: ".*/api/tags"
+            target_label: service
+            replacement: ollama
+          - source_labels: [__param_target]
+            regex: ".*/healthz"
+            target_label: service
+            replacement: system-api
+    # Скромные лимиты — headroom ≥8 GB для Ollama на хосте (план §5, фаза 4).
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        memory: 2Gi
+
+# blackbox-exporter (HTTP-пробы) — как в compose (модуль http_2xx).
+prometheusBlackboxExporter:
+  enabled: true
+  fullnameOverride: blackbox-exporter
+  config:
+    modules:
+      http_2xx:
+        prober: http
+        timeout: 30s
+        http:
+          valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+          valid_status_codes: [200]
+          method: GET
+          follow_redirects: true
+          preferred_ip_protocol: ip4
+
+grafana:
+  # adminPassword — НЕ здесь. Задать через --set или existingSecret при install.
+  defaultDashboardsEnabled: true
+  sidecar:
+    dashboards:
+      enabled: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi

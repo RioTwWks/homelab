@@ -1,0 +1,35 @@
+# Алерты homelab (план docs/k8s-helm-plan.md, фаза 4).
+# Подхватываются prometheus-operator'ом (default ruleSelector). Встроенные
+# default rules kube-prometheus-stack (TargetDown и др.) уже включены.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: homelab
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: homelab
+spec:
+  groups:
+    - name: homelab-availability
+      rules:
+        - alert: OllamaDown
+          expr: probe_success{service="ollama"} == 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Ollama недоступен (blackbox probe)"
+        - alert: SystemApiDown
+          expr: probe_success{service="system-api"} == 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "system-api недоступен (blackbox probe)"
+        - alert: AllSmiExporterDown
+          expr: up{job="all-smi"} == 0
+          for: 5m
+          labels:
+            severity: info
+          annotations:
+            summary: "all-smi exporter на хосте не скрапится (метрики NPU/iGPU недоступны)"

@@ -381,6 +381,37 @@ Community-чарты: ingress включается в их `k8s/values/*.yaml` (
 GitLab использует собственный `nginx-ingress` (NodePort 30090/30443) — общий
 контроллер для него не нужен.
 
+## Фаза 4 — observability (kube-prometheus-stack)
+
+Заменяет compose-профиль `monitoring`. Prometheus + Grafana + alertmanager +
+node-exporter + kube-state-metrics из коробки; хост-цели (all-smi, blackbox) — через
+`additionalScrapeConfigs`.
+
+```bash
+kubectl apply -f k8s/namespaces/   # namespace monitoring
+
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm install monitoring prometheus-community/kube-prometheus-stack \
+  -n monitoring -f k8s/values/kube-prometheus-stack.yaml \
+  --set grafana.adminPassword=<пароль>
+
+# homelab-дашборд (sidecar подхватит ConfigMap по label grafana_dashboard)
+kubectl apply -f k8s/manifests/grafana-dashboard-homelab-overview.yaml
+# алерты (OllamaDown / SystemApiDown / AllSmiExporterDown)
+kubectl apply -f k8s/manifests/prometheus-rule-homelab.yaml
+```
+
+Доступ к Grafana/Prometheus/alertmanager — NodePort/ingress по схеме фазы 3.
+
+Хост-цели: all-smi `host.k3s.internal:19095`, blackbox-пробы Ollama `:11434` и
+system-api `:18080` (в values `host.docker.internal` заменён на `host.k3s.internal`).
+
+Headroom: Ollama на хосте держит ≥8 GB — resources для Prometheus/Grafana заданы
+скромно в values.
+
+NB: в k8s node-exporter скрапится как `node-exporter` (в compose был `node`) —
+k8s-версия дашборда (`grafana-dashboard-homelab-overview.yaml`) уже адаптирована.
+
 ## Валидация чартов
 
 ```bash
